@@ -51,6 +51,7 @@ import {
 import { api } from "@/lib/api"
 import { createPortal } from "react-dom"
 import type { Invoice, Guest, Reservation, Room, Product, BusinessSettings } from "@/lib/types"
+import { CO_PAYMENT_METHODS } from "@/lib/payment-methods"
 import { formatCurrency, cashChange } from "@/lib/utils"
 import { NumericInput } from "@/components/ui/numeric-input"
 import { InvoiceVoucher } from "@/components/invoice-voucher"
@@ -541,6 +542,9 @@ export function BillingView() {
         description: `Factura ${invoice.id.toUpperCase()} - HotelManager`,
         amount: invoice.totalDue,
         payerEmail: "",
+        // Medios de pago colombianos: tarjetas, PSE, Nequi, DaviPlata, Efecty,
+        // Baloto, Súper GIROS. Mercado Crédito se activa desde el panel de MP.
+        installments: 6,
       })
       setMpPreferenceId(preferenceId)
     } catch (err) {

@@ -3,6 +3,7 @@ import { db } from '../../db/index.js'
 import { invoices } from '../../db/schema.js'
 import { AppError } from '../../plugins/error-handler.js'
 import { CreatePreferenceInput, CreatePaymentInput } from './schemas.js'
+import { CO_PAYMENT_METHODS, CO_DEFAULT_INSTALLMENTS } from '../../lib/payment-methods.js'
 
 const MP_BASE = 'https://api.mercadopago.com'
 
@@ -30,6 +31,22 @@ async function mpRequest(path: string, init: RequestInit = {}): Promise<any> {
   return body
 }
 
+function buildPaymentMethods(input: CreatePreferenceInput) {
+  const excludedMethods = input.excludedPaymentMethods?.map((id) => ({ id })) ?? []
+  const excludedTypes = input.excludedPaymentTypes?.map((id) => ({ id })) ?? []
+
+  return {
+    // Cuando el comerciante active los métodos locales en el panel de MP,
+    // estarán disponibles para el comprador. Aquí no excluimos nada por defecto
+    // para que MP muestre todos los habilitados en la cuenta.
+    excluded_payment_methods: excludedMethods,
+    excluded_payment_types: excludedTypes,
+    ...(input.defaultPaymentMethodId ? { default_payment_method_id: input.defaultPaymentMethodId } : {}),
+    ...(input.defaultPaymentTypeId ? { default_payment_type_id: input.defaultPaymentTypeId } : {}),
+    ...(input.installments !== undefined ? { installments: input.installments } : { installments: CO_DEFAULT_INSTALLMENTS }),
+  }
+}
+
 export async function createPreference(input: CreatePreferenceInput) {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
   const preference = {
@@ -43,6 +60,12 @@ export async function createPreference(input: CreatePreferenceInput) {
     },
     auto_return: 'approved',
     statement_descriptor: 'HOTELMANAGER',
+    payment_methods: buildPaymentMethods(input),
+    // Metadata para identificar el origen colombiano y los métodos esperados.
+    metadata: {
+      country: 'CO',
+      supported_methods: CO_PAYMENT_METHODS.map((m) => m.id),
+    },
   }
 
   return mpRequest('/checkout/preferences', {

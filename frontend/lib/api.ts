@@ -399,6 +399,11 @@ export const api = {
       successUrl?: string
       failureUrl?: string
       pendingUrl?: string
+      excludedPaymentMethods?: string[]
+      excludedPaymentTypes?: string[]
+      defaultPaymentMethodId?: string
+      defaultPaymentTypeId?: string
+      installments?: number
     }) =>
       request<{ preferenceId: string; initPoint: string }>('/api/payments/preference', {
         method: 'POST',

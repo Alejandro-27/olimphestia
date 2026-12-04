@@ -8,6 +8,12 @@ export const createPreferenceSchema = z.object({
   successUrl: z.string().url().optional(),
   failureUrl: z.string().url().optional(),
   pendingUrl: z.string().url().optional(),
+  // Configuración de medios de pago (opcional)
+  excludedPaymentMethods: z.array(z.string()).optional(),
+  excludedPaymentTypes: z.array(z.string()).optional(),
+  defaultPaymentMethodId: z.string().min(1).max(20).optional(),
+  defaultPaymentTypeId: z.string().min(1).max(20).optional(),
+  installments: z.number().int().min(1).max(12).optional(),
 }).strict()
 
 export const createPaymentSchema = z.object({
