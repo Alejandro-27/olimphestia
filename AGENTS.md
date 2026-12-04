@@ -102,6 +102,7 @@ backend/                    ← @hotel/backend — Fastify API (PostgreSQL)
 │       ├── reservations/   ← Create, checkin, checkout, cancel
 │       ├── pos/            ← Ventas, stock, cargo a habitación
 │       ├── billing/        ← Facturas automáticas + pagos
+│       ├── payments/       ← Mercado Pago: preference, pago, webhook (NUEVO)
 │       ├── expenses/       ← Gastos operativos (CRUD)
 │       ├── settings/       ← Datos legales del negocio (GET todos, PATCH admin)
 │       └── reports/        ← Dashboard, financiero, ocupación

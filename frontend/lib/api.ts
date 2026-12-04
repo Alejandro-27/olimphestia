@@ -389,4 +389,38 @@ export const api = {
     update: (data: Partial<BusinessSettings>) =>
       request<BusinessSettings>('/api/settings', { method: 'PATCH', body: JSON.stringify(data) }),
   },
+
+  payments: {
+    createPreference: (data: {
+      invoiceId: string
+      description: string
+      amount: number
+      payerEmail: string
+      successUrl?: string
+      failureUrl?: string
+      pendingUrl?: string
+    }) =>
+      request<{ preferenceId: string; initPoint: string }>('/api/payments/preference', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      }),
+    createPayment: (data: {
+      token: string
+      installments?: number
+      paymentMethodId?: string
+      externalReference: string
+      description: string
+      amount: number
+      payerEmail: string
+    }) =>
+      request<{ id: string; status: string; transaction_amount: number }>('/api/payments', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      }),
+    get: (id: string) => request<{ id: string; status: string }>(`/api/payments/${id}`),
+    verify: (externalReference: string) =>
+      request<{ id: string; status: string; transaction_amount: number } | null>(
+        `/api/payments/verify/${externalReference}`
+      ),
+  },
 }

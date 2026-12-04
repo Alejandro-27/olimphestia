@@ -17,7 +17,7 @@ Documento de **estado dinámico** del proyecto. Complementa a `AGENTS.md` (conve
 - Fecha: 2026-11-16 · Rama: `main` · Último commit: `0e934c3` (consultas paralelas en informes)
 - **Pendiente**: redesplegar backend en Render (Manual Deploy). Cloudflare Pages ya auto-desplegó el frontend. La migración `0001_perf_indexes` ya está aplicada y registrada en Neon (`drizzle.__drizzle_migrations`), así que el arranque de Render no ejecutará DDL.
 - **Hotel del superadmin**: `tenant_default` (“Hotel Principal Edit”) aloja al superadmin y **no se puede desactivar** (el backend responde 400). `listTenants` devuelve `hasSuperadmin` y la UI muestra un badge “Sistema” en lugar del botón. Los hoteles reales (p. ej. “Punta Arena”) sí se desactivan.
-- Código fuente: `tsc` limpio en frontend y backend; `pnpm test` **73/73** frontend y `pnpm test:api` **46/46** OK
+- Código fuente: `tsc` limpio en frontend y backend; `pnpm test` **73/73** frontend y `pnpm test:api` **52/52** OK (incluye 6 tests nuevos de pagos/MP)
 - **Datos**: insertada fila `settings` para el hotel Punta Arena en Neon (el 500 de `/api/settings` era por ausencia de fila); `updateSettings` ahora hace upsert.
 - **Navegación SPA**: las vistas se cambian con `activeView`/`onNavigate`; `DashboardView` y `SystemReportsView` ya no usan `router.push` (causaba 404 en Cloudflare Pages porque `/calendar`, `/reports`, etc. no existen como archivos). El `_redirects` solo vive en `frontend/public/` (se copia a `out/`); se eliminaron `wrangler.toml` y `_redirects` de la raíz (el `wrangler.toml` era inválido y rompía el deploy).
 - **Informes del Sistema**: el backend devuelve `{ tenants }` y el frontend acepta también el formato antiguo (array); la vista tolera fallos de sesión sin romper el render.
@@ -60,6 +60,8 @@ Documento de **estado dinámico** del proyecto. Complementa a `AGENTS.md` (conve
 - **PDF via `window.print()`** (patrón `.print-only`/portal a body), sin dependencias; se descartó jsPDF. Setea `document.title` antes de imprimir (nombre de archivo sugerido).
 - **Factura en curso** en el backend: factura real durante la estancia, noches completas `checkIn→checkOut`, cargos del TPV sincronizados al instante (`syncInvoiceForReservation` en `billing/service.ts`, upsert en `pos/service.ts`).
 - Botón de exportación se muestra como **"Excel"** (no "Exportar") — decisión del usuario.
+
+- **Integración Mercado Pago (2026-12-03)**: nuevo módulo `backend/src/modules/payments/` con `schemas.ts` (`.strict()` + `.max()`), `service.ts` (preference, pago, verify, markInvoicePaidByMp), `routes.ts` (`/api/payments/preference`, `/api/payments`, `/api/payments/:id`, `/api/payments/verify/:externalReference`) y `webhook.ts` (`/api/webhooks/mercadopago` con validación de firma HMAC-SHA256 vía `x-signature` e idempotencia por `external_reference`). El frontend tiene `components/mercadopago-brick.tsx` (Checkout Brick con SDK JS de MP) y `api.ts` con `payments.{createPreference,createPayment,get,verify}`. Se integra en el `PaymentDialog` de `billing-view.tsx` como método "Mercado Pago (tarjeta)". Credenciales: `MP_ACCESS_TOKEN`, `MP_PUBLIC_KEY`, `MP_WEBHOOK_SECRET` en backend `.env`; `NEXT_PUBLIC_MP_PUBLIC_KEY` en frontend. Entorno de prueba (sandbox) activo; cambiar a producción solo actualizando tokens. Los precios y totales se validan siempre en backend (nunca se confía en el `amount` del cliente). Webhook apunta a `https://olimphestia.onrender.com/api/webhooks/mercadopago`.
 
 ## Convenciones operativas (no están en AGENTS.md)
 

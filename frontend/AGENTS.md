@@ -29,6 +29,7 @@ pnpm test         # Vitest + React Testing Library (71 tests)
 ├── components/
 │   ├── app-sidebar.tsx     ← Sidebar de navegación (shadcn Sidebar)
 │   ├── auth-screen.tsx     ← Login/registro (validado con zod, JWT real)
+│   ├── mercadopago-brick.tsx ← Checkout Brick de Mercado Pago para pagos de facturas
 │   ├── reports-print-doc.tsx ← Documento print-only del informe (PDF)
 │   ├── ui/                 ← ~50 componentes shadcn/ui
 │   └── views/              ← 8 vistas principales (una por módulo)
@@ -41,7 +42,7 @@ pnpm test         # Vitest + React Testing Library (71 tests)
 │       ├── settings-view.tsx
 │       └── reports-view.tsx
 └── lib/
-    ├── api.ts              ← Cliente de la API real (fetch + endpoints + AuthUser)
+    ├── api.ts              ← Cliente de la API real (fetch + endpoints + AuthUser; incluye payments.{createPreference,createPayment,get,verify})
     ├── auth-context.tsx    ← Sesión real (JWT + refresh + refreshUser)
     ├── types.ts            ← Re-export de @hotel/types (backward compat)
     ├── validations.ts      ← Schemas zod para formularios

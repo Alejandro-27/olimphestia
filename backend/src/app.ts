@@ -15,6 +15,8 @@ import billingRoutes from './modules/billing/routes.js'
 import expenseRoutes from './modules/expenses/routes.js'
 import settingsRoutes from './modules/settings/routes.js'
 import reportRoutes from './modules/reports/routes.js'
+import paymentRoutes from './modules/payments/routes.js'
+import mercadopagoWebhook from './modules/payments/webhook.js'
 import { env } from './config/env.js'
 import { cacheClear } from './lib/cache.js'
 
@@ -135,6 +137,8 @@ export function buildApp() {
   app.register(expenseRoutes)
   app.register(settingsRoutes)
   app.register(reportRoutes)
+  app.register(paymentRoutes)
+  app.register(mercadopagoWebhook)
 
   return app
 }

@@ -55,6 +55,7 @@ import { formatCurrency, cashChange } from "@/lib/utils"
 import { NumericInput } from "@/components/ui/numeric-input"
 import { InvoiceVoucher } from "@/components/invoice-voucher"
 import { invoiceStatusConfig } from "@/lib/constants"
+import { MercadoPagoBrick } from "@/components/mercadopago-brick"
 
 const EMPTY_BUSINESS: BusinessSettings = {
   legalName: "",
@@ -78,6 +79,8 @@ export function BillingView() {
   const [payInvoice, setPayInvoice] = useState<Invoice | null>(null)
   const [printRoot, setPrintRoot] = useState<HTMLElement | null>(null)
   const [business, setBusiness] = useState<BusinessSettings>(EMPTY_BUSINESS)
+  const [mpPreferenceId, setMpPreferenceId] = useState<string | null>(null)
+  const [mpLoading, setMpLoading] = useState(false)
 
   useEffect(() => {
     setPrintRoot(document.body)
@@ -516,25 +519,53 @@ export function BillingView() {
       {/* Payment Dialog */}
       <PaymentDialog
         invoice={payInvoice}
+        mpPreferenceId={mpPreferenceId}
+        mpLoading={mpLoading}
+        onCreateMpPreference={(inv) => createMpPreference(inv)}
         onClose={() => setPayInvoice(null)}
         onPaid={() => {
           setPayInvoice(null)
           setSelectedInvoice(null)
+          setMpPreferenceId(null)
           fetchData()
         }}
       />
     </div>
   )
+
+  async function createMpPreference(invoice: Invoice) {
+    setMpLoading(true)
+    try {
+      const { preferenceId } = await api.payments.createPreference({
+        invoiceId: invoice.id,
+        description: `Factura ${invoice.id.toUpperCase()} - HotelManager`,
+        amount: invoice.totalDue,
+        payerEmail: "",
+      })
+      setMpPreferenceId(preferenceId)
+    } catch (err) {
+      setError(`Error al crear preferencia de pago: ${err instanceof Error ? err.message : err}`)
+    } finally {
+      setMpLoading(false)
+    }
+  }
 }
+
 
 // ---------- Payment Dialog ----------
 
 function PaymentDialog({
   invoice,
+  mpPreferenceId,
+  mpLoading,
+  onCreateMpPreference,
   onClose,
   onPaid,
 }: {
   invoice: Invoice | null
+  mpPreferenceId: string | null
+  mpLoading: boolean
+  onCreateMpPreference: (inv: Invoice) => void
   onClose: () => void
   onPaid: () => void
 }) {
@@ -543,6 +574,7 @@ function PaymentDialog({
   const [cashReceived, setCashReceived] = useState("")
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [mpStatus, setMpStatus] = useState<"approved" | "rejected" | "pending" | null>(null)
 
   useEffect(() => {
     if (invoice) {
@@ -550,6 +582,7 @@ function PaymentDialog({
       setPaymentMethod("efectivo")
       setCashReceived("")
       setError(null)
+      setMpStatus(null)
     }
   }, [invoice])
 
@@ -575,6 +608,28 @@ function PaymentDialog({
       setError(err instanceof Error ? err.message : "Error al registrar el pago")
     } finally {
       setSubmitting(false)
+    }
+  }
+
+  async function handleMpPay() {
+    if (!invoice) return
+    setError(null)
+    try {
+      await onCreateMpPreference(invoice)
+    } catch {
+      // el error ya se setea en createMpPreference
+    }
+  }
+
+  function handleMpStatus(status: "approved" | "rejected" | "pending") {
+    setMpStatus(status)
+    if (status === "approved" && invoice) {
+      api.payments
+        .verify(`inv_${invoice.id}`)
+        .then(() => onPaid())
+        .catch(() => {
+          onPaid()
+        })
     }
   }
 
@@ -615,9 +670,37 @@ function PaymentDialog({
                 <SelectItem value="efectivo">Efectivo</SelectItem>
                 <SelectItem value="tarjeta">Tarjeta</SelectItem>
                 <SelectItem value="transferencia">Transferencia</SelectItem>
+                <SelectItem value="mercadopago">Mercado Pago (tarjeta)</SelectItem>
               </SelectContent>
             </Select>
           </div>
+          {paymentMethod === "mercadopago" && (
+            <div className="flex flex-col gap-3">
+              <Button
+                onClick={handleMpPay}
+                disabled={mpLoading || !invoice}
+                className="w-full"
+              >
+                {mpLoading ? "Creando preferencia…" : "Pagar con Mercado Pago"}
+              </Button>
+              {mpPreferenceId && (
+                <MercadoPagoBrick
+                  preferenceId={mpPreferenceId}
+                  onStatusChange={handleMpStatus}
+                />
+              )}
+              {mpStatus === "approved" && (
+                <div className="flex items-center gap-2 rounded-md bg-emerald-500/10 p-3 text-emerald-700 text-sm">
+                  Pago aprobado. Confirmando…
+                </div>
+              )}
+              {mpStatus === "rejected" && (
+                <div className="flex items-center gap-2 rounded-md bg-destructive/10 p-3 text-destructive text-sm">
+                  Pago rechazado. Intente de nuevo.
+                </div>
+              )}
+            </div>
+          )}
           {paymentMethod === "efectivo" && (
             <div className="grid gap-2">
               <Label htmlFor="pay-cash-received">Efectivo recibido</Label>
@@ -653,8 +736,11 @@ function PaymentDialog({
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>Cancelar</Button>
-          <Button onClick={handlePay} disabled={submitting || insufficientCash}>
-            {submitting ? "Registrando..." : "Confirmar Pago"}
+          <Button
+            onClick={handlePay}
+            disabled={submitting || insufficientCash || paymentMethod === "mercadopago"}
+          >
+            {submitting ? "Registrando…" : "Confirmar Pago"}
           </Button>
         </DialogFooter>
       </DialogContent>
