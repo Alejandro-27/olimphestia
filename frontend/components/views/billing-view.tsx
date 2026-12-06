@@ -1,11 +1,11 @@
-"use client"
+"use client";
 
-import { useState, useCallback, useEffect, useMemo } from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Label } from "@/components/ui/label"
+import { useState, useCallback, useEffect, useMemo } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Label } from "@/components/ui/label";
 import {
   Table,
   TableBody,
@@ -13,7 +13,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table"
+} from "@/components/ui/table";
 import {
   Dialog,
   DialogContent,
@@ -21,21 +21,21 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from "@/components/ui/dialog"
+} from "@/components/ui/dialog";
 import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
   SheetDescription,
-} from "@/components/ui/sheet"
+} from "@/components/ui/sheet";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
+} from "@/components/ui/select";
 import {
   Receipt,
   Eye,
@@ -47,16 +47,15 @@ import {
   CalendarDays,
   AlertCircle,
   RefreshCw,
-} from "lucide-react"
-import { api } from "@/lib/api"
-import { createPortal } from "react-dom"
-import type { Invoice, Guest, Reservation, Room, Product, BusinessSettings } from "@/lib/types"
-import { CO_PAYMENT_METHODS } from "@/lib/payment-methods"
-import { formatCurrency, cashChange } from "@/lib/utils"
-import { NumericInput } from "@/components/ui/numeric-input"
-import { InvoiceVoucher } from "@/components/invoice-voucher"
-import { invoiceStatusConfig } from "@/lib/constants"
-import { MercadoPagoBrick } from "@/components/mercadopago-brick"
+} from "lucide-react";
+import { api } from "@/lib/api";
+import { createPortal } from "react-dom";
+import type { Invoice, Guest, Reservation, Room, Product, BusinessSettings } from "@/lib/types";
+import { formatCurrency, cashChange } from "@/lib/utils";
+import { NumericInput } from "@/components/ui/numeric-input";
+import { InvoiceVoucher } from "@/components/invoice-voucher";
+import { invoiceStatusConfig } from "@/lib/constants";
+import { MercadoPagoBrick } from "@/components/mercadopago-brick";
 
 const EMPTY_BUSINESS: BusinessSettings = {
   legalName: "",
@@ -65,46 +64,46 @@ const EMPTY_BUSINESS: BusinessSettings = {
   phone: "",
   email: "",
   jurisdiction: "",
-}
+};
 
 export function BillingView() {
-  const [invoices, setInvoices] = useState<Invoice[]>([])
-  const [guestsData, setGuestsData] = useState<Guest[]>([])
-  const [reservationsData, setReservationsData] = useState<Reservation[]>([])
-  const [roomsData, setRoomsData] = useState<Room[]>([])
-  const [productsData, setProductsData] = useState<Product[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [invoices, setInvoices] = useState<Invoice[]>([]);
+  const [guestsData, setGuestsData] = useState<Guest[]>([]);
+  const [reservationsData, setReservationsData] = useState<Reservation[]>([]);
+  const [roomsData, setRoomsData] = useState<Room[]>([]);
+  const [productsData, setProductsData] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const [selectedInvoice, setSelectedInvoice] = useState<string | null>(null)
-  const [payInvoice, setPayInvoice] = useState<Invoice | null>(null)
-  const [printRoot, setPrintRoot] = useState<HTMLElement | null>(null)
-  const [business, setBusiness] = useState<BusinessSettings>(EMPTY_BUSINESS)
-  const [mpPreferenceId, setMpPreferenceId] = useState<string | null>(null)
-  const [mpLoading, setMpLoading] = useState(false)
-
-  useEffect(() => {
-    setPrintRoot(document.body)
-  }, [])
+  const [selectedInvoice, setSelectedInvoice] = useState<string | null>(null);
+  const [payInvoice, setPayInvoice] = useState<Invoice | null>(null);
+  const [printRoot, setPrintRoot] = useState<HTMLElement | null>(null);
+  const [business, setBusiness] = useState<BusinessSettings>(EMPTY_BUSINESS);
+  const [mpPreferenceId, setMpPreferenceId] = useState<string | null>(null);
+  const [mpLoading, setMpLoading] = useState(false);
 
   useEffect(() => {
-    let cancelled = false
+    setPrintRoot(document.body);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
     api.settings
       .get()
       .then((data) => {
-        if (!cancelled) setBusiness({ ...EMPTY_BUSINESS, ...data })
+        if (!cancelled) setBusiness({ ...EMPTY_BUSINESS, ...data });
       })
       .catch(() => {
         // el comprobante se emite sin datos de emisor; no bloquea la vista
-      })
+      });
     return () => {
-      cancelled = true
-    }
-  }, [])
+      cancelled = true;
+    };
+  }, []);
 
   const fetchData = useCallback(async () => {
-    setLoading(true)
-    setError(null)
+    setLoading(true);
+    setError(null);
     try {
       const [inv, g, r, rm, p] = await Promise.all([
         api.invoices.get(),
@@ -112,52 +111,55 @@ export function BillingView() {
         api.reservations.get(),
         api.rooms.get(),
         api.products.get(),
-      ])
-      setInvoices(inv)
-      setGuestsData(g)
-      setReservationsData(r)
-      setRoomsData(rm)
-      setProductsData(p)
+      ]);
+      setInvoices(inv);
+      setGuestsData(g);
+      setReservationsData(r);
+      setRoomsData(rm);
+      setProductsData(p);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al cargar las facturas")
+      setError(err instanceof Error ? err.message : "Error al cargar las facturas");
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }, [])
+  }, []);
 
   useEffect(() => {
-    fetchData()
-  }, [fetchData])
+    fetchData();
+  }, [fetchData]);
 
-  const guestById = useMemo(() => new Map(guestsData.map((g) => [g.id, g])), [guestsData])
-  const roomById = useMemo(() => new Map(roomsData.map((r) => [r.id, r])), [roomsData])
-  const reservationById = useMemo(() => new Map(reservationsData.map((r) => [r.id, r])), [reservationsData])
-  const productById = useMemo(() => new Map(productsData.map((p) => [p.id, p])), [productsData])
-  const productName = useCallback(
-    (id: string) => productById.get(id)?.name,
-    [productById]
-  )
+  const guestById = useMemo(() => new Map(guestsData.map((g) => [g.id, g])), [guestsData]);
+  const roomById = useMemo(() => new Map(roomsData.map((r) => [r.id, r])), [roomsData]);
+  const reservationById = useMemo(
+    () => new Map(reservationsData.map((r) => [r.id, r])),
+    [reservationsData],
+  );
+  const productById = useMemo(() => new Map(productsData.map((p) => [p.id, p])), [productsData]);
+  const productName = useCallback((id: string) => productById.get(id)?.name, [productById]);
 
-  const invoice = selectedInvoice ? invoices.find((i) => i.id === selectedInvoice) : null
-  const invoiceGuest = invoice ? guestById.get(invoice.guestId) : null
-  const invoiceReservation = invoice ? reservationById.get(invoice.reservationId) : null
-  const invoiceRoom = invoiceReservation ? roomById.get(invoiceReservation.roomId) : null
+  const invoice = selectedInvoice ? invoices.find((i) => i.id === selectedInvoice) : null;
+  const invoiceGuest = invoice ? guestById.get(invoice.guestId) : null;
+  const invoiceReservation = invoice ? reservationById.get(invoice.reservationId) : null;
+  const invoiceRoom = invoiceReservation ? roomById.get(invoiceReservation.roomId) : null;
 
   const totalPaid = useMemo(
-    () => invoices.filter((i) => i.status === "pagada").reduce((sum, i) => sum + (i.subtotal - i.totalDue + i.advancePayment), 0),
-    [invoices]
-  )
+    () =>
+      invoices
+        .filter((i) => i.status === "pagada")
+        .reduce((sum, i) => sum + (i.subtotal - i.totalDue + i.advancePayment), 0),
+    [invoices],
+  );
   const totalPartial = useMemo(
     () => invoices.filter((i) => i.status === "parcial").reduce((sum, i) => sum + i.totalDue, 0),
-    [invoices]
-  )
+    [invoices],
+  );
   const totalPending = useMemo(
     () => invoices.filter((i) => i.status === "pendiente").reduce((sum, i) => sum + i.totalDue, 0),
-    [invoices]
-  )
+    [invoices],
+  );
 
   function handlePrint() {
-    window.print()
+    window.print();
   }
 
   return (
@@ -190,9 +192,7 @@ export function BillingView() {
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Total Cobrado</p>
-                <p className="text-xl font-bold text-foreground">
-                  {formatCurrency(totalPaid)}
-                </p>
+                <p className="text-xl font-bold text-foreground">{formatCurrency(totalPaid)}</p>
               </div>
             </div>
           </CardContent>
@@ -205,9 +205,7 @@ export function BillingView() {
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Pagos Parciales</p>
-                <p className="text-xl font-bold text-foreground">
-                  {formatCurrency(totalPartial)}
-                </p>
+                <p className="text-xl font-bold text-foreground">{formatCurrency(totalPartial)}</p>
               </div>
             </div>
           </CardContent>
@@ -220,9 +218,7 @@ export function BillingView() {
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Pendiente de Cobro</p>
-                <p className="text-xl font-bold text-foreground">
-                  {formatCurrency(totalPending)}
-                </p>
+                <p className="text-xl font-bold text-foreground">{formatCurrency(totalPending)}</p>
               </div>
             </div>
           </CardContent>
@@ -261,10 +257,10 @@ export function BillingView() {
                 </TableHeader>
                 <TableBody>
                   {invoices.map((inv) => {
-                    const guest = guestById.get(inv.guestId)
-                    const reservation = reservationById.get(inv.reservationId)
-                    const room = reservation ? roomById.get(reservation.roomId) : null
-                    const style = invoiceStatusConfig[inv.status]
+                    const guest = guestById.get(inv.guestId);
+                    const reservation = reservationById.get(inv.reservationId);
+                    const room = reservation ? roomById.get(reservation.roomId) : null;
+                    const style = invoiceStatusConfig[inv.status];
                     return (
                       <TableRow key={inv.id}>
                         <TableCell className="font-mono font-medium text-foreground">
@@ -274,7 +270,9 @@ export function BillingView() {
                         <TableCell>
                           <Badge variant="outline">Hab. {room?.number}</Badge>
                         </TableCell>
-                        <TableCell className="text-foreground">{formatCurrency(inv.subtotal)}</TableCell>
+                        <TableCell className="text-foreground">
+                          {formatCurrency(inv.subtotal)}
+                        </TableCell>
                         <TableCell className="text-muted-foreground">
                           {formatCurrency(inv.advancePayment)}
                         </TableCell>
@@ -300,7 +298,7 @@ export function BillingView() {
                               size="sm"
                               className="ml-1"
                               onClick={() => {
-                                setPayInvoice(inv)
+                                setPayInvoice(inv);
                               }}
                             >
                               Cobrar
@@ -308,7 +306,7 @@ export function BillingView() {
                           )}
                         </TableCell>
                       </TableRow>
-                    )
+                    );
                   })}
                 </TableBody>
               </Table>
@@ -356,7 +354,9 @@ export function BillingView() {
                           H
                         </div>
                         <div>
-                          <p className="text-base font-bold tracking-tight text-foreground">HotelManager</p>
+                          <p className="text-base font-bold tracking-tight text-foreground">
+                            HotelManager
+                          </p>
                           <p className="mt-0.5 text-xs text-muted-foreground">PMS & POS</p>
                         </div>
                       </div>
@@ -391,7 +391,9 @@ export function BillingView() {
                         Cliente
                       </p>
                       <p className="text-sm font-semibold text-foreground">{invoiceGuest?.name}</p>
-                      <p className="mt-0.5 text-xs text-muted-foreground">{invoiceGuest?.document}</p>
+                      <p className="mt-0.5 text-xs text-muted-foreground">
+                        {invoiceGuest?.document}
+                      </p>
                       <p className="text-xs text-muted-foreground">{invoiceGuest?.email}</p>
                       {invoiceGuest?.phone ? (
                         <p className="text-xs text-muted-foreground">{invoiceGuest.phone}</p>
@@ -404,7 +406,9 @@ export function BillingView() {
                       </p>
                       <p className="text-sm font-semibold text-foreground">
                         Hab. {invoiceRoom?.number}{" "}
-                        <span className="font-normal capitalize text-muted-foreground">— {invoiceRoom?.type}</span>
+                        <span className="font-normal capitalize text-muted-foreground">
+                          — {invoiceRoom?.type}
+                        </span>
                       </p>
                       <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
                         <CalendarDays className="size-3" />
@@ -438,7 +442,9 @@ export function BillingView() {
                           {formatCurrency(invoice.roomNights.pricePerNight)}
                         </span>
                         <span className="text-right font-semibold tabular-nums text-foreground">
-                          {formatCurrency(invoice.roomNights.nights * invoice.roomNights.pricePerNight)}
+                          {formatCurrency(
+                            invoice.roomNights.nights * invoice.roomNights.pricePerNight,
+                          )}
                         </span>
                       </div>
                       {invoice.cateringCharges.map((item, i) => (
@@ -449,7 +455,9 @@ export function BillingView() {
                           <span className="font-medium text-foreground">
                             {productName(item.productId) ?? "Producto"}
                           </span>
-                          <span className="text-right text-xs text-muted-foreground">{item.quantity}</span>
+                          <span className="text-right text-xs text-muted-foreground">
+                            {item.quantity}
+                          </span>
                           <span className="text-right text-xs text-muted-foreground">
                             {formatCurrency(item.unitPrice)}
                           </span>
@@ -487,7 +495,9 @@ export function BillingView() {
                         <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
                           {invoice.totalDue > 0 ? "Saldo pendiente" : "Total pagado"}
                         </p>
-                        <p className="mt-0.5 text-xs text-muted-foreground">Monto de esta factura</p>
+                        <p className="mt-0.5 text-xs text-muted-foreground">
+                          Monto de esta factura
+                        </p>
                       </div>
                       <p
                         className={`text-3xl font-extrabold tracking-tight tabular-nums ${
@@ -525,17 +535,17 @@ export function BillingView() {
         onCreateMpPreference={(inv) => createMpPreference(inv)}
         onClose={() => setPayInvoice(null)}
         onPaid={() => {
-          setPayInvoice(null)
-          setSelectedInvoice(null)
-          setMpPreferenceId(null)
-          fetchData()
+          setPayInvoice(null);
+          setSelectedInvoice(null);
+          setMpPreferenceId(null);
+          fetchData();
         }}
       />
     </div>
-  )
+  );
 
   async function createMpPreference(invoice: Invoice) {
-    setMpLoading(true)
+    setMpLoading(true);
     try {
       const { preferenceId } = await api.payments.createPreference({
         invoiceId: invoice.id,
@@ -545,16 +555,15 @@ export function BillingView() {
         // Medios de pago colombianos: tarjetas, PSE, Nequi, DaviPlata, Efecty,
         // Baloto, Súper GIROS. Mercado Crédito se activa desde el panel de MP.
         installments: 6,
-      })
-      setMpPreferenceId(preferenceId)
+      });
+      setMpPreferenceId(preferenceId);
     } catch (err) {
-      setError(`Error al crear preferencia de pago: ${err instanceof Error ? err.message : err}`)
+      setError(`Error al crear preferencia de pago: ${err instanceof Error ? err.message : err}`);
     } finally {
-      setMpLoading(false)
+      setMpLoading(false);
     }
   }
 }
-
 
 // ---------- Payment Dialog ----------
 
@@ -566,74 +575,77 @@ function PaymentDialog({
   onClose,
   onPaid,
 }: {
-  invoice: Invoice | null
-  mpPreferenceId: string | null
-  mpLoading: boolean
-  onCreateMpPreference: (inv: Invoice) => void
-  onClose: () => void
-  onPaid: () => void
+  invoice: Invoice | null;
+  mpPreferenceId: string | null;
+  mpLoading: boolean;
+  onCreateMpPreference: (inv: Invoice) => void;
+  onClose: () => void;
+  onPaid: () => void;
 }) {
-  const [amount, setAmount] = useState("")
-  const [paymentMethod, setPaymentMethod] = useState("efectivo")
-  const [cashReceived, setCashReceived] = useState("")
-  const [error, setError] = useState<string | null>(null)
-  const [submitting, setSubmitting] = useState(false)
-  const [mpStatus, setMpStatus] = useState<"approved" | "rejected" | "pending" | null>(null)
+  const [amount, setAmount] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState("efectivo");
+  const [cashReceived, setCashReceived] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [mpStatus, setMpStatus] = useState<"approved" | "rejected" | "pending" | null>(null);
 
   useEffect(() => {
     if (invoice) {
-      setAmount(String(invoice.totalDue))
-      setPaymentMethod("efectivo")
-      setCashReceived("")
-      setError(null)
-      setMpStatus(null)
+      setAmount(String(invoice.totalDue));
+      setPaymentMethod("efectivo");
+      setCashReceived("");
+      setError(null);
+      setMpStatus(null);
     }
-  }, [invoice])
+  }, [invoice]);
 
-  const change = cashChange(Number(amount), cashReceived)
-  const insufficientCash = change !== null && change < 0
+  const change = cashChange(Number(amount), cashReceived);
+  const insufficientCash = change !== null && change < 0;
 
   async function handlePay() {
-    const value = Number(amount)
+    const value = Number(amount);
     if (!invoice || !value || value <= 0) {
-      setError("Ingresa un monto valido")
-      return
+      setError("Ingresa un monto valido");
+      return;
     }
     if (paymentMethod === "efectivo" && insufficientCash) {
-      setError("El efectivo recibido es menor que el monto a pagar")
-      return
+      setError("El efectivo recibido es menor que el monto a pagar");
+      return;
     }
-    setSubmitting(true)
-    setError(null)
+    setSubmitting(true);
+    setError(null);
     try {
-      await api.invoices.pay(invoice.id, { amount: value, paymentMethod: paymentMethod as Reservation['paymentMethod'] })
-      onPaid()
+      await api.invoices.pay(invoice.id, {
+        amount: value,
+        paymentMethod: paymentMethod as Reservation["paymentMethod"],
+      });
+      onPaid();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al registrar el pago")
+      setError(err instanceof Error ? err.message : "Error al registrar el pago");
     } finally {
-      setSubmitting(false)
+      setSubmitting(false);
     }
   }
 
   async function handleMpPay() {
-    if (!invoice) return
-    setError(null)
+    if (!invoice) return;
+    setError(null);
     try {
-      await onCreateMpPreference(invoice)
+      await onCreateMpPreference(invoice);
     } catch {
       // el error ya se setea en createMpPreference
     }
   }
 
   function handleMpStatus(status: "approved" | "rejected" | "pending") {
-    setMpStatus(status)
+    setMpStatus(status);
     if (status === "approved" && invoice) {
       api.payments
         .verify(`inv_${invoice.id}`)
         .then(() => onPaid())
         .catch(() => {
-          onPaid()
-        })
+          onPaid();
+        });
     }
   }
 
@@ -643,7 +655,8 @@ function PaymentDialog({
         <DialogHeader>
           <DialogTitle className="text-foreground">Registrar Pago</DialogTitle>
           <DialogDescription>
-            {invoice && `Factura ${invoice.id.toUpperCase()} — Saldo pendiente: ${formatCurrency(invoice.totalDue)}`}
+            {invoice &&
+              `Factura ${invoice.id.toUpperCase()} — Saldo pendiente: ${formatCurrency(invoice.totalDue)}`}
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-2">
@@ -663,8 +676,8 @@ function PaymentDialog({
             <Select
               value={paymentMethod}
               onValueChange={(v) => {
-                setPaymentMethod(v)
-                if (v !== "efectivo") setCashReceived("")
+                setPaymentMethod(v);
+                if (v !== "efectivo") setCashReceived("");
               }}
             >
               <SelectTrigger id="pay-method">
@@ -680,18 +693,11 @@ function PaymentDialog({
           </div>
           {paymentMethod === "mercadopago" && (
             <div className="flex flex-col gap-3">
-              <Button
-                onClick={handleMpPay}
-                disabled={mpLoading || !invoice}
-                className="w-full"
-              >
+              <Button onClick={handleMpPay} disabled={mpLoading || !invoice} className="w-full">
                 {mpLoading ? "Creando preferencia…" : "Pagar con Mercado Pago"}
               </Button>
               {mpPreferenceId && (
-                <MercadoPagoBrick
-                  preferenceId={mpPreferenceId}
-                  onStatusChange={handleMpStatus}
-                />
+                <MercadoPagoBrick preferenceId={mpPreferenceId} onStatusChange={handleMpStatus} />
               )}
               {mpStatus === "approved" && (
                 <div className="flex items-center gap-2 rounded-md bg-emerald-500/10 p-3 text-emerald-700 text-sm">
@@ -739,7 +745,9 @@ function PaymentDialog({
           )}
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancelar</Button>
+          <Button variant="outline" onClick={onClose}>
+            Cancelar
+          </Button>
           <Button
             onClick={handlePay}
             disabled={submitting || insufficientCash || paymentMethod === "mercadopago"}
@@ -749,5 +757,5 @@ function PaymentDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

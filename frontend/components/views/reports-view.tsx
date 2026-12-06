@@ -1,23 +1,30 @@
-"use client"
+"use client";
 
-import { useState, useCallback, useEffect, useMemo } from "react"
-import { createPortal } from "react-dom"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Progress } from "@/components/ui/progress"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { useState, useCallback, useEffect, useMemo } from "react";
+import { createPortal } from "react-dom";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
+} from "@/components/ui/select";
 import {
   Table,
   TableBody,
@@ -25,7 +32,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table"
+} from "@/components/ui/table";
 import {
   BedDouble,
   Users,
@@ -44,16 +51,16 @@ import {
   Plus,
   Printer,
   Trash2,
-} from "lucide-react"
+} from "lucide-react";
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
-} from "@/components/ui/chart"
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Pie, PieChart, Cell } from "recharts"
-import { api, type FinancialReport, type OccupancyReport } from "@/lib/api"
-import { useAuth } from "@/lib/auth-context"
+} from "@/components/ui/chart";
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Pie, PieChart, Cell } from "recharts";
+import { api, type FinancialReport, type OccupancyReport } from "@/lib/api";
+import { useAuth } from "@/lib/auth-context";
 import type {
   Invoice,
   Reservation,
@@ -63,62 +70,77 @@ import type {
   Sale,
   Expense,
   BusinessSettings,
-} from "@/lib/types"
-import { formatCurrency, periodRangeLabel } from "@/lib/utils"
-import { NumericInput } from "@/components/ui/numeric-input"
-import { exportReportXlsx } from "@/lib/export-report"
-import { ReportsPrintDoc } from "@/components/reports-print-doc"
+} from "@/lib/types";
+import { formatCurrency, periodRangeLabel } from "@/lib/utils";
+import { NumericInput } from "@/components/ui/numeric-input";
+import { exportReportXlsx } from "@/lib/export-report";
+import { ReportsPrintDoc } from "@/components/reports-print-doc";
 
-const monthNames = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
+const monthNames = [
+  "Ene",
+  "Feb",
+  "Mar",
+  "Abr",
+  "May",
+  "Jun",
+  "Jul",
+  "Ago",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dic",
+];
 const typeLabels: Record<string, string> = {
-  individual: 'Individual',
-  doble: 'Doble',
-  suite: 'Suite',
-  familiar: 'Familiar',
-}
+  individual: "Individual",
+  doble: "Doble",
+  suite: "Suite",
+  familiar: "Familiar",
+};
 const statusLabels: Record<string, string> = {
-  libre: 'Libre',
-  ocupada: 'Ocupada',
-  mantenimiento: 'Mantenimiento',
-  limpieza: 'Limpieza',
-}
-const weekdayNames = ['Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab', 'Dom']
+  libre: "Libre",
+  ocupada: "Ocupada",
+  mantenimiento: "Mantenimiento",
+  limpieza: "Limpieza",
+};
+const weekdayNames = ["Lun", "Mar", "Mie", "Jue", "Vie", "Sab", "Dom"];
 
 function nightsBetween(checkIn: string, checkOut: string): number {
-  return Math.round((new Date(checkOut).getTime() - new Date(checkIn).getTime()) / 86400000)
+  return Math.round((new Date(checkOut).getTime() - new Date(checkIn).getTime()) / 86400000);
 }
 
-function monthlyFromInvoices(inv: Invoice[]): { month: string; ingresos: number; gastos: number }[] {
-  const byMonth: Record<string, number> = {}
+function monthlyFromInvoices(
+  inv: Invoice[],
+): { month: string; ingresos: number; gastos: number }[] {
+  const byMonth: Record<string, number> = {};
   for (const i of inv) {
-    const key = i.date.slice(0, 7)
-    byMonth[key] = (byMonth[key] ?? 0) + i.subtotal
+    const key = i.date.slice(0, 7);
+    byMonth[key] = (byMonth[key] ?? 0) + i.subtotal;
   }
-  const result: { month: string; ingresos: number; gastos: number }[] = []
-  const now = new Date()
+  const result: { month: string; ingresos: number; gastos: number }[] = [];
+  const now = new Date();
   for (let off = 5; off >= 0; off--) {
-    const d = new Date(now.getFullYear(), now.getMonth() - off, 1)
-    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
-    result.push({ month: monthNames[d.getMonth()], ingresos: byMonth[key] ?? 0, gastos: 0 })
+    const d = new Date(now.getFullYear(), now.getMonth() - off, 1);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    result.push({ month: monthNames[d.getMonth()], ingresos: byMonth[key] ?? 0, gastos: 0 });
   }
-  return result
+  return result;
 }
 
 const revenueConfig = {
   ingresos: { label: "Ingresos", color: "var(--chart-1)" },
   gastos: { label: "Gastos", color: "var(--chart-2)" },
-} satisfies ChartConfig
+} satisfies ChartConfig;
 
 const statusConfig = {
   libre: { label: "Libre", color: "var(--chart-2)" },
   ocupada: { label: "Ocupada", color: "var(--chart-1)" },
   mantenimiento: { label: "Mantenimiento", color: "var(--chart-3)" },
   limpieza: { label: "Limpieza", color: "var(--chart-4)" },
-} satisfies ChartConfig
+} satisfies ChartConfig;
 
 const salesConfig = {
   amount: { label: "Ventas", color: "var(--chart-3)" },
-} satisfies ChartConfig
+} satisfies ChartConfig;
 
 const pieConfig = {
   desayunos: { label: "Desayunos", color: "var(--chart-1)" },
@@ -126,55 +148,55 @@ const pieConfig = {
   cenas: { label: "Cenas", color: "var(--chart-5)" },
   snacks: { label: "Snacks", color: "var(--chart-2)" },
   bebidas: { label: "Bebidas", color: "var(--chart-3)" },
-} satisfies ChartConfig
+} satisfies ChartConfig;
 
-const cateringCategories = ['desayunos', 'almuerzos', 'cenas', 'snacks', 'bebidas'] as const
+const cateringCategories = ["desayunos", "almuerzos", "cenas", "snacks", "bebidas"] as const;
 const cateringColors: Record<string, string> = {
-  desayunos: 'var(--chart-1)',
-  almuerzos: 'var(--chart-4)',
-  cenas: 'var(--chart-5)',
-  snacks: 'var(--chart-2)',
-  bebidas: 'var(--chart-3)',
-}
-const periodMonths: Record<string, number> = { "1m": 1, "3m": 3, "6m": 6, "1y": 12 }
+  desayunos: "var(--chart-1)",
+  almuerzos: "var(--chart-4)",
+  cenas: "var(--chart-5)",
+  snacks: "var(--chart-2)",
+  bebidas: "var(--chart-3)",
+};
+const periodMonths: Record<string, number> = { "1m": 1, "3m": 3, "6m": 6, "1y": 12 };
 
 export function ReportsView() {
-  const { user } = useAuth()
-  const isAdmin = user?.role === 'admin'
-  const [period, setPeriod] = useState("6m")
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const { user } = useAuth();
+  const isAdmin = user?.role === "admin";
+  const [period, setPeriod] = useState("6m");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const [rooms, setRooms] = useState<Room[]>([])
-  const [guests, setGuests] = useState<Guest[]>([])
-  const [reservations, setReservations] = useState<Reservation[]>([])
-  const [products, setProducts] = useState<Product[]>([])
-  const [sales, setSales] = useState<Sale[]>([])
-  const [invoices, setInvoices] = useState<Invoice[]>([])
-  const [financial, setFinancial] = useState<FinancialReport | null>(null)
-  const [occupancy, setOccupancy] = useState<OccupancyReport | null>(null)
-  const [business, setBusiness] = useState<Partial<BusinessSettings>>({})
+  const [rooms, setRooms] = useState<Room[]>([]);
+  const [guests, setGuests] = useState<Guest[]>([]);
+  const [reservations, setReservations] = useState<Reservation[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [sales, setSales] = useState<Sale[]>([]);
+  const [invoices, setInvoices] = useState<Invoice[]>([]);
+  const [financial, setFinancial] = useState<FinancialReport | null>(null);
+  const [occupancy, setOccupancy] = useState<OccupancyReport | null>(null);
+  const [business, setBusiness] = useState<Partial<BusinessSettings>>({});
 
-  const [expenses, setExpenses] = useState<Expense[]>([])
-  const [expenseDialogOpen, setExpenseDialogOpen] = useState(false)
-  const [creatingExpense, setCreatingExpense] = useState(false)
-  const [expenseError, setExpenseError] = useState<string | null>(null)
-  const [deletingExpense, setDeletingExpense] = useState<string | null>(null)
+  const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [expenseDialogOpen, setExpenseDialogOpen] = useState(false);
+  const [creatingExpense, setCreatingExpense] = useState(false);
+  const [expenseError, setExpenseError] = useState<string | null>(null);
+  const [deletingExpense, setDeletingExpense] = useState<string | null>(null);
   const [expenseForm, setExpenseForm] = useState({
     category: "servicios" as Expense["category"],
     amount: "",
     date: new Date().toISOString().slice(0, 10),
     note: "",
-  })
-  const [printRoot, setPrintRoot] = useState<HTMLElement | null>(null)
+  });
+  const [printRoot, setPrintRoot] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
-    setPrintRoot(document.body)
-  }, [])
+    setPrintRoot(document.body);
+  }, []);
 
   const fetchBaseData = useCallback(async () => {
-    setLoading(true)
-    setError(null)
+    setLoading(true);
+    setError(null);
     try {
       const [r, g, res, p, s, inv, occ, exp, biz] = await Promise.all([
         api.rooms.get(),
@@ -186,141 +208,155 @@ export function ReportsView() {
         api.reports.occupancy(),
         isAdmin ? api.expenses.get() : Promise.resolve([] as Expense[]),
         api.settings.get().catch(() => null),
-      ])
-      setRooms(r)
-      setGuests(g)
-      setReservations(res)
-      setProducts(p)
-      setSales(s)
-      setInvoices(inv)
-      setOccupancy(occ)
-      setExpenses(exp)
-      if (biz) setBusiness(biz)
+      ]);
+      setRooms(r);
+      setGuests(g);
+      setReservations(res);
+      setProducts(p);
+      setSales(s);
+      setInvoices(inv);
+      setOccupancy(occ);
+      setExpenses(exp);
+      if (biz) setBusiness(biz);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al cargar los informes")
+      setError(err instanceof Error ? err.message : "Error al cargar los informes");
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }, [isAdmin])
+  }, [isAdmin]);
 
   const fetchFinancial = useCallback(async () => {
     if (!isAdmin) {
-      setFinancial(null)
-      return
+      setFinancial(null);
+      return;
     }
     try {
-      setFinancial(await api.reports.financial(periodMonths[period] ?? 6))
+      setFinancial(await api.reports.financial(periodMonths[period] ?? 6));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al cargar el informe financiero")
+      setError(err instanceof Error ? err.message : "Error al cargar el informe financiero");
     }
-  }, [isAdmin, period])
+  }, [isAdmin, period]);
 
   useEffect(() => {
-    fetchBaseData()
-  }, [fetchBaseData])
+    fetchBaseData();
+  }, [fetchBaseData]);
 
   useEffect(() => {
-    fetchFinancial()
-  }, [fetchFinancial])
+    fetchFinancial();
+  }, [fetchFinancial]);
 
   const monthlyRevenue = useMemo(
     () => financial?.monthlyRevenue ?? monthlyFromInvoices(invoices),
-    [financial, invoices]
-  )
+    [financial, invoices],
+  );
   const totalRevenue = useMemo(
     () => financial?.totalRevenue ?? invoices.reduce((s, i) => s + i.subtotal, 0),
-    [financial, invoices]
-  )
+    [financial, invoices],
+  );
   const totalExpenses = useMemo(
     () => monthlyRevenue.reduce((s, m) => s + m.gastos, 0),
-    [monthlyRevenue]
-  )
-  const netProfit = totalRevenue - totalExpenses
-  const avgOccupancy = occupancy?.rate ?? 0
-  const revPerRoom = useMemo(() => (rooms.length ? Math.round(totalRevenue / rooms.length) : 0), [totalRevenue, rooms.length])
+    [monthlyRevenue],
+  );
+  const netProfit = totalRevenue - totalExpenses;
+  const avgOccupancy = occupancy?.rate ?? 0;
+  const revPerRoom = useMemo(
+    () => (rooms.length ? Math.round(totalRevenue / rooms.length) : 0),
+    [totalRevenue, rooms.length],
+  );
 
-  const hotelName = user?.tenantName?.trim() || "Hotel"
-  const periodLabel = periodRangeLabel(periodMonths[period] ?? 6)
-  const generatedAt = new Intl.DateTimeFormat("es-ES", { day: "2-digit", month: "short", year: "numeric" }).format(new Date())
+  const hotelName = user?.tenantName?.trim() || "Hotel";
+  const periodLabel = periodRangeLabel(periodMonths[period] ?? 6);
+  const generatedAt = new Intl.DateTimeFormat("es-ES", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  }).format(new Date());
 
-  const roomById = useMemo(() => new Map(rooms.map((r) => [r.id, r])), [rooms])
-  const reservationById = useMemo(() => new Map(reservations.map((r) => [r.id, r])), [reservations])
+  const roomById = useMemo(() => new Map(rooms.map((r) => [r.id, r])), [rooms]);
+  const reservationById = useMemo(
+    () => new Map(reservations.map((r) => [r.id, r])),
+    [reservations],
+  );
 
   // Ingresos por tipo de habitacion (desde facturas + reservas + habitaciones)
   const revenueByRoomType = useMemo(() => {
-    const agg = new Map<string, { revenue: number; reservations: number }>()
+    const agg = new Map<string, { revenue: number; reservations: number }>();
     for (const inv of invoices) {
-      const res = reservationById.get(inv.reservationId)
-      const room = res ? roomById.get(res.roomId) : null
-      const type = room?.type ?? 'individual'
-      const entry = agg.get(type) ?? { revenue: 0, reservations: 0 }
-      entry.revenue += inv.roomNights.nights * inv.roomNights.pricePerNight
-      entry.reservations += 1
-      agg.set(type, entry)
+      const res = reservationById.get(inv.reservationId);
+      const room = res ? roomById.get(res.roomId) : null;
+      const type = room?.type ?? "individual";
+      const entry = agg.get(type) ?? { revenue: 0, reservations: 0 };
+      entry.revenue += inv.roomNights.nights * inv.roomNights.pricePerNight;
+      entry.reservations += 1;
+      agg.set(type, entry);
     }
-    return [...agg.entries()].map(([type, v]) => ({ type, ...v }))
-  }, [invoices, reservationById, roomById])
+    return [...agg.entries()].map(([type, v]) => ({ type, ...v }));
+  }, [invoices, reservationById, roomById]);
 
   // Catering: ventas por categoria y productos top
   const cateringByCategory = useMemo(() => {
-    const productById = new Map(products.map((p) => [p.id, p]))
-    const agg = new Map<string, number>()
+    const productById = new Map(products.map((p) => [p.id, p]));
+    const agg = new Map<string, number>();
     for (const s of sales) {
       for (const item of s.items) {
-        const cat = productById.get(item.productId)?.category ?? 'snacks'
-        agg.set(cat, (agg.get(cat) ?? 0) + item.quantity * item.unitPrice)
+        const cat = productById.get(item.productId)?.category ?? "snacks";
+        agg.set(cat, (agg.get(cat) ?? 0) + item.quantity * item.unitPrice);
       }
     }
     return cateringCategories.map((cat) => ({
       name: cat,
       value: agg.get(cat) ?? 0,
       fill: cateringColors[cat],
-    }))
-  }, [sales, products])
+    }));
+  }, [sales, products]);
 
   const dailySales = useMemo(() => {
-    const byDay = new Array(7).fill(0)
+    const byDay = Array.from({ length: 7 }, () => 0);
     for (const s of sales) {
-      const day = (new Date(s.date + 'T00:00:00').getDay() + 6) % 7 // Lun=0
-      byDay[day] += s.total
+      const day = (new Date(s.date + "T00:00:00").getDay() + 6) % 7; // Lun=0
+      byDay[day] += s.total;
     }
-    return weekdayNames.map((day, i) => ({ day, amount: Math.round(byDay[i] * 100) / 100 }))
-  }, [sales])
+    return weekdayNames.map((day, i) => ({ day, amount: Math.round(byDay[i] * 100) / 100 }));
+  }, [sales]);
 
   const topProducts = useMemo(() => {
-    const productById = new Map(products.map((p) => [p.id, p]))
-    const agg = new Map<string, { qty: number; revenue: number }>()
+    const productById = new Map(products.map((p) => [p.id, p]));
+    const agg = new Map<string, { qty: number; revenue: number }>();
     for (const s of sales) {
       for (const item of s.items) {
-        const entry = agg.get(item.productId) ?? { qty: 0, revenue: 0 }
-        entry.qty += item.quantity
-        entry.revenue += item.quantity * item.unitPrice
-        agg.set(item.productId, entry)
+        const entry = agg.get(item.productId) ?? { qty: 0, revenue: 0 };
+        entry.qty += item.quantity;
+        entry.revenue += item.quantity * item.unitPrice;
+        agg.set(item.productId, entry);
       }
     }
     return [...agg.entries()]
       .map(([id, v]) => ({ product: productById.get(id)!, qty: v.qty, revenue: v.revenue }))
       .filter((e) => e.product)
       .sort((a, b) => b.qty - a.qty)
-      .slice(0, 8)
-  }, [sales, products])
+      .slice(0, 8);
+  }, [sales, products]);
 
   const guestsByCountry = useMemo(() => {
-    const agg = new Map<string, number>()
+    const agg = new Map<string, number>();
     for (const g of guests) {
-      agg.set(g.country, (agg.get(g.country) ?? 0) + 1)
+      agg.set(g.country, (agg.get(g.country) ?? 0) + 1);
     }
-    const total = guests.length || 1
+    const total = guests.length || 1;
     return [...agg.entries()]
       .map(([country, count]) => ({ country, count, percent: Math.round((count / total) * 100) }))
-      .sort((a, b) => b.count - a.count)
-  }, [guests])
+      .sort((a, b) => b.count - a.count);
+  }, [guests]);
 
   const avgNights = useMemo(() => {
-    const valid = reservations.filter((r) => r.checkIn && r.checkOut)
-    if (!valid.length) return 0
-    return Math.round((valid.reduce((s, r) => s + nightsBetween(r.checkIn, r.checkOut), 0) / valid.length) * 10) / 10
-  }, [reservations])
+    const valid = reservations.filter((r) => r.checkIn && r.checkOut);
+    if (!valid.length) return 0;
+    return (
+      Math.round(
+        (valid.reduce((s, r) => s + nightsBetween(r.checkIn, r.checkOut), 0) / valid.length) * 10,
+      ) / 10
+    );
+  }, [reservations]);
 
   const occupancyByType = useMemo(
     () =>
@@ -330,75 +366,86 @@ export function ReportsView() {
         occupied: t.occupied,
         total: t.total,
       })),
-    [occupancy]
-  )
+    [occupancy],
+  );
 
   const occupancyByStatus = useMemo(() => {
-    const map = new Map((occupancy?.byStatus ?? []).map((s) => [s.status, s.count]))
-    return ['libre', 'ocupada', 'mantenimiento', 'limpieza']
+    const map = new Map((occupancy?.byStatus ?? []).map((s) => [s.status, s.count]));
+    return ["libre", "ocupada", "mantenimiento", "limpieza"]
       .filter((status) => (map.get(status) ?? 0) > 0)
-      .map((status) => ({ name: statusLabels[status] ?? status, count: map.get(status) ?? 0, fill: `var(--color-${status})` }))
-  }, [occupancy])
+      .map((status) => ({
+        name: statusLabels[status] ?? status,
+        count: map.get(status) ?? 0,
+        fill: `var(--color-${status})`,
+      }));
+  }, [occupancy]);
 
   async function handleCreateExpense() {
-    const amount = Number(expenseForm.amount)
-    if (!expenseForm.date || expenseForm.amount.trim() === "" || !Number.isFinite(amount) || amount <= 0) {
-      setExpenseError("Introduce un importe valido")
-      return
+    const amount = Number(expenseForm.amount);
+    if (
+      !expenseForm.date ||
+      expenseForm.amount.trim() === "" ||
+      !Number.isFinite(amount) ||
+      amount <= 0
+    ) {
+      setExpenseError("Introduce un importe valido");
+      return;
     }
-    setCreatingExpense(true)
-    setExpenseError(null)
+    setCreatingExpense(true);
+    setExpenseError(null);
     try {
       await api.expenses.create({
         category: expenseForm.category,
         amount,
         date: expenseForm.date,
         note: expenseForm.note.trim() || undefined,
-      })
-      setExpenseDialogOpen(false)
-      setExpenseForm({ category: "servicios", amount: "", date: new Date().toISOString().slice(0, 10), note: "" })
-      await fetchBaseData()
+      });
+      setExpenseDialogOpen(false);
+      setExpenseForm({
+        category: "servicios",
+        amount: "",
+        date: new Date().toISOString().slice(0, 10),
+        note: "",
+      });
+      await fetchBaseData();
     } catch (err) {
-      setExpenseError(err instanceof Error ? err.message : "Error al crear el gasto")
+      setExpenseError(err instanceof Error ? err.message : "Error al crear el gasto");
     } finally {
-      setCreatingExpense(false)
+      setCreatingExpense(false);
     }
   }
 
   async function handleDeleteExpense(id: string) {
-    setDeletingExpense(id)
-    setExpenseError(null)
+    setDeletingExpense(id);
+    setExpenseError(null);
     try {
-      await api.expenses.remove(id)
-      await fetchBaseData()
+      await api.expenses.remove(id);
+      await fetchBaseData();
     } catch (err) {
-      setExpenseError(err instanceof Error ? err.message : "Error al eliminar el gasto")
+      setExpenseError(err instanceof Error ? err.message : "Error al eliminar el gasto");
     } finally {
-      setDeletingExpense(null)
+      setDeletingExpense(null);
     }
   }
 
   async function handleExport() {
-    if (monthlyRevenue.length === 0) return
+    if (monthlyRevenue.length === 0) return;
     try {
-      await exportReportXlsx(
-        { hotelName, periodLabel, generatedAt },
-        monthlyRevenue,
-      )
+      await exportReportXlsx({ hotelName, periodLabel, generatedAt }, monthlyRevenue);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al exportar el informe")
+      setError(err instanceof Error ? err.message : "Error al exportar el informe");
     }
   }
 
   function handleExportPdf() {
-    const prevTitle = document.title
-    document.title = `informe-financiero-${new Date().toISOString().slice(0, 10)}`
-    window.print()
+    const prevTitle = document.title;
+    document.title = `informe-financiero-${new Date().toISOString().slice(0, 10)}`;
+    window.print();
     const restore = () => {
-      document.title = prevTitle
-      window.removeEventListener("afterprint", restore)
-    }
-    window.addEventListener("afterprint", restore)
+      document.title = prevTitle;
+      window.removeEventListener("afterprint", restore);
+    };
+    window.addEventListener("afterprint", restore);
   }
 
   if (loading) {
@@ -406,9 +453,11 @@ export function ReportsView() {
       <div className="flex flex-col gap-6">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground">Informes y KPIs</h1>
-          <p className="text-muted-foreground text-sm">Metricas de rendimiento y analisis del hotel</p>
+          <p className="text-muted-foreground text-sm">
+            Metricas de rendimiento y analisis del hotel
+          </p>
         </div>
-<div className={`grid grid-cols-2 gap-4 ${isAdmin ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
+        <div className={`grid grid-cols-2 gap-4 ${isAdmin ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
           {[0, 1, 2, 3].map((i) => (
             <Card key={i}>
               <CardContent className="pt-5 pb-4">
@@ -421,7 +470,7 @@ export function ReportsView() {
         <Skeleton className="h-10 w-72" />
         <Skeleton className="h-[300px] w-full" />
       </div>
-    )
+    );
   }
 
   return (
@@ -429,7 +478,9 @@ export function ReportsView() {
       <div className="flex items-start justify-between flex-wrap gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground">Informes y KPIs</h1>
-          <p className="text-muted-foreground text-sm">Metricas de rendimiento y analisis del hotel</p>
+          <p className="text-muted-foreground text-sm">
+            Metricas de rendimiento y analisis del hotel
+          </p>
         </div>
         {isAdmin && (
           <div className="flex items-center gap-2">
@@ -483,7 +534,9 @@ export function ReportsView() {
             <p className="text-xl font-bold text-foreground">{formatCurrency(totalRevenue)}</p>
             <div className="flex items-center gap-1 mt-1">
               <ArrowUpRight className="size-3 text-emerald-600" />
-              <span className="text-xs text-muted-foreground">{invoices.length} facturas emitidas</span>
+              <span className="text-xs text-muted-foreground">
+                {invoices.length} facturas emitidas
+              </span>
             </div>
           </CardContent>
         </Card>
@@ -577,9 +630,24 @@ export function ReportsView() {
                       <BarChart data={monthlyRevenue} barGap={4}>
                         <CartesianGrid vertical={false} strokeDasharray="3 3" />
                         <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
-                        <YAxis tickLine={false} axisLine={false} tickMargin={8} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
-                        <ChartTooltip content={<ChartTooltipContent formatter={(value) => formatCurrency(Number(value))} />} />
-                        <Bar dataKey="ingresos" fill="var(--color-ingresos)" radius={[4, 4, 0, 0]} />
+                        <YAxis
+                          tickLine={false}
+                          axisLine={false}
+                          tickMargin={8}
+                          tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`}
+                        />
+                        <ChartTooltip
+                          content={
+                            <ChartTooltipContent
+                              formatter={(value) => formatCurrency(Number(value))}
+                            />
+                          }
+                        />
+                        <Bar
+                          dataKey="ingresos"
+                          fill="var(--color-ingresos)"
+                          radius={[4, 4, 0, 0]}
+                        />
                         <Bar dataKey="gastos" fill="var(--color-gastos)" radius={[4, 4, 0, 0]} />
                       </BarChart>
                     </ChartContainer>
@@ -588,7 +656,9 @@ export function ReportsView() {
 
                 <Card>
                   <CardHeader>
-                    <CardTitle className="text-foreground">Ingresos por Tipo de Habitacion</CardTitle>
+                    <CardTitle className="text-foreground">
+                      Ingresos por Tipo de Habitacion
+                    </CardTitle>
                     <CardDescription>Facturacion de alojamiento por categoria</CardDescription>
                   </CardHeader>
                   <CardContent>
@@ -597,19 +667,28 @@ export function ReportsView() {
                     ) : (
                       <div className="flex flex-col gap-4">
                         {revenueByRoomType.map((item) => {
-                          const maxRevenue = Math.max(...revenueByRoomType.map((r) => r.revenue))
+                          const maxRevenue = Math.max(...revenueByRoomType.map((r) => r.revenue));
                           return (
                             <div key={item.type} className="flex flex-col gap-1.5">
                               <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-2">
-                                  <span className="text-sm font-medium text-foreground">{typeLabels[item.type] ?? item.type}</span>
-                                  <Badge variant="secondary" className="text-[10px]">{item.reservations} reservas</Badge>
+                                  <span className="text-sm font-medium text-foreground">
+                                    {typeLabels[item.type] ?? item.type}
+                                  </span>
+                                  <Badge variant="secondary" className="text-[10px]">
+                                    {item.reservations} reservas
+                                  </Badge>
                                 </div>
-                                <span className="text-sm font-semibold text-foreground">{formatCurrency(item.revenue)}</span>
+                                <span className="text-sm font-semibold text-foreground">
+                                  {formatCurrency(item.revenue)}
+                                </span>
                               </div>
-                              <Progress value={maxRevenue ? (item.revenue / maxRevenue) * 100 : 0} className="h-2" />
+                              <Progress
+                                value={maxRevenue ? (item.revenue / maxRevenue) * 100 : 0}
+                                className="h-2"
+                              />
                             </div>
-                          )
+                          );
                         })}
                       </div>
                     )}
@@ -634,19 +713,27 @@ export function ReportsView() {
                     </TableHeader>
                     <TableBody>
                       {monthlyRevenue.map((m) => {
-                        const profit = m.ingresos - m.gastos
-                        const margin = m.ingresos > 0 ? Math.round((profit / m.ingresos) * 100) : 0
+                        const profit = m.ingresos - m.gastos;
+                        const margin = m.ingresos > 0 ? Math.round((profit / m.ingresos) * 100) : 0;
                         return (
                           <TableRow key={m.month}>
                             <TableCell className="font-medium text-foreground">{m.month}</TableCell>
-                            <TableCell className="text-right text-foreground">{formatCurrency(m.ingresos)}</TableCell>
-                            <TableCell className="text-right text-muted-foreground">{formatCurrency(m.gastos)}</TableCell>
-                            <TableCell className="text-right font-semibold text-emerald-700">{formatCurrency(profit)}</TableCell>
+                            <TableCell className="text-right text-foreground">
+                              {formatCurrency(m.ingresos)}
+                            </TableCell>
+                            <TableCell className="text-right text-muted-foreground">
+                              {formatCurrency(m.gastos)}
+                            </TableCell>
+                            <TableCell className="text-right font-semibold text-emerald-700">
+                              {formatCurrency(profit)}
+                            </TableCell>
                             <TableCell className="text-right">
-                              <Badge className="bg-emerald-100 text-emerald-800 border-0 text-xs">{margin}%</Badge>
+                              <Badge className="bg-emerald-100 text-emerald-800 border-0 text-xs">
+                                {margin}%
+                              </Badge>
                             </TableCell>
                           </TableRow>
-                        )
+                        );
                       })}
                     </TableBody>
                   </Table>
@@ -659,7 +746,13 @@ export function ReportsView() {
                     <CardTitle className="text-foreground">Gastos Registrados</CardTitle>
                     <CardDescription>Desglose de gastos por concepto</CardDescription>
                   </div>
-                  <Button size="sm" onClick={() => { setExpenseError(null); setExpenseDialogOpen(true) }}>
+                  <Button
+                    size="sm"
+                    onClick={() => {
+                      setExpenseError(null);
+                      setExpenseDialogOpen(true);
+                    }}
+                  >
                     <Plus className="mr-1 size-4" aria-hidden="true" />
                     Nuevo gasto
                   </Button>
@@ -686,10 +779,14 @@ export function ReportsView() {
                         <TableRow key={e.id}>
                           <TableCell className="text-muted-foreground text-sm">{e.date}</TableCell>
                           <TableCell>
-                            <Badge variant="outline" className="capitalize text-xs">{e.category}</Badge>
+                            <Badge variant="outline" className="capitalize text-xs">
+                              {e.category}
+                            </Badge>
                           </TableCell>
                           <TableCell className="text-foreground">{e.note || "—"}</TableCell>
-                          <TableCell className="text-right font-medium text-foreground">{formatCurrency(e.amount)}</TableCell>
+                          <TableCell className="text-right font-medium text-foreground">
+                            {formatCurrency(e.amount)}
+                          </TableCell>
                           <TableCell className="text-right">
                             <Button
                               variant="ghost"
@@ -734,8 +831,12 @@ export function ReportsView() {
                     {occupancyByType.map((t) => (
                       <div key={t.type} className="flex flex-col gap-1.5">
                         <div className="flex items-center justify-between">
-                          <span className="text-sm font-medium text-foreground capitalize">{typeLabels[t.type] ?? t.type}</span>
-                          <span className="text-sm text-muted-foreground">{t.occupied}/{t.total} ({t.rate}%)</span>
+                          <span className="text-sm font-medium text-foreground capitalize">
+                            {typeLabels[t.type] ?? t.type}
+                          </span>
+                          <span className="text-sm text-muted-foreground">
+                            {t.occupied}/{t.total} ({t.rate}%)
+                          </span>
                         </div>
                         <Progress value={t.rate} className="h-2" />
                       </div>
@@ -788,8 +889,10 @@ export function ReportsView() {
                 </TableHeader>
                 <TableBody>
                   {rooms.slice(0, 10).map((room) => {
-                    const roomRes = reservations.filter((r) => r.roomId === room.id && r.status !== 'cancelada')
-                    const estRevenue = roomRes.reduce((s, r) => s + r.totalAmount, 0)
+                    const roomRes = reservations.filter(
+                      (r) => r.roomId === room.id && r.status !== "cancelada",
+                    );
+                    const estRevenue = roomRes.reduce((s, r) => s + r.totalAmount, 0);
                     return (
                       <TableRow key={room.id}>
                         <TableCell>
@@ -799,18 +902,26 @@ export function ReportsView() {
                           </div>
                         </TableCell>
                         <TableCell>
-                          <Badge variant="outline" className="text-xs capitalize">{typeLabels[room.type] ?? room.type}</Badge>
+                          <Badge variant="outline" className="text-xs capitalize">
+                            {typeLabels[room.type] ?? room.type}
+                          </Badge>
                         </TableCell>
-                        <TableCell className="text-muted-foreground">{formatCurrency(room.pricePerNight)}/n</TableCell>
+                        <TableCell className="text-muted-foreground">
+                          {formatCurrency(room.pricePerNight)}/n
+                        </TableCell>
                         <TableCell className="text-foreground">{roomRes.length}</TableCell>
                         <TableCell>
-                          <Badge className={`text-xs border-0 ${room.status === 'ocupada' ? 'bg-emerald-100 text-emerald-800' : room.status === 'mantenimiento' ? 'bg-amber-100 text-amber-800' : room.status === 'limpieza' ? 'bg-sky-100 text-sky-800' : 'bg-muted text-muted-foreground'}`}>
+                          <Badge
+                            className={`text-xs border-0 ${room.status === "ocupada" ? "bg-emerald-100 text-emerald-800" : room.status === "mantenimiento" ? "bg-amber-100 text-amber-800" : room.status === "limpieza" ? "bg-sky-100 text-sky-800" : "bg-muted text-muted-foreground"}`}
+                          >
                             {statusLabels[room.status] ?? room.status}
                           </Badge>
                         </TableCell>
-                        <TableCell className="text-right font-medium text-foreground">{formatCurrency(estRevenue)}</TableCell>
+                        <TableCell className="text-right font-medium text-foreground">
+                          {formatCurrency(estRevenue)}
+                        </TableCell>
                       </TableRow>
-                    )
+                    );
                   })}
                 </TableBody>
               </Table>
@@ -828,8 +939,21 @@ export function ReportsView() {
               <CardContent className="flex items-center justify-center">
                 <ChartContainer config={pieConfig} className="h-[280px] w-full max-w-[300px]">
                   <PieChart>
-                    <ChartTooltip content={<ChartTooltipContent formatter={(value) => formatCurrency(Number(value))} />} />
-                    <Pie data={cateringByCategory} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={60} outerRadius={100} strokeWidth={2}>
+                    <ChartTooltip
+                      content={
+                        <ChartTooltipContent formatter={(value) => formatCurrency(Number(value))} />
+                      }
+                    />
+                    <Pie
+                      data={cateringByCategory}
+                      dataKey="value"
+                      nameKey="name"
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={60}
+                      outerRadius={100}
+                      strokeWidth={2}
+                    >
                       {cateringByCategory.map((entry, index) => (
                         <Cell key={index} fill={entry.fill} />
                       ))}
@@ -842,10 +966,15 @@ export function ReportsView() {
                   {cateringByCategory.map((cat) => (
                     <div key={cat.name} className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <div className="size-3 rounded-full" style={{ backgroundColor: cat.fill }} />
+                        <div
+                          className="size-3 rounded-full"
+                          style={{ backgroundColor: cat.fill }}
+                        />
                         <span className="text-sm text-foreground capitalize">{cat.name}</span>
                       </div>
-                      <span className="text-sm font-medium text-foreground">{formatCurrency(cat.value)}</span>
+                      <span className="text-sm font-medium text-foreground">
+                        {formatCurrency(cat.value)}
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -862,8 +991,17 @@ export function ReportsView() {
                   <BarChart data={dailySales}>
                     <CartesianGrid vertical={false} strokeDasharray="3 3" />
                     <XAxis dataKey="day" tickLine={false} axisLine={false} tickMargin={8} />
-                    <YAxis tickLine={false} axisLine={false} tickMargin={8} tickFormatter={(v) => formatCurrency(v)} />
-                    <ChartTooltip content={<ChartTooltipContent formatter={(value) => formatCurrency(Number(value))} />} />
+                    <YAxis
+                      tickLine={false}
+                      axisLine={false}
+                      tickMargin={8}
+                      tickFormatter={(v) => formatCurrency(v)}
+                    />
+                    <ChartTooltip
+                      content={
+                        <ChartTooltipContent formatter={(value) => formatCurrency(Number(value))} />
+                      }
+                    />
                     <Bar dataKey="amount" fill="var(--color-amount)" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ChartContainer>
@@ -903,9 +1041,13 @@ export function ReportsView() {
                       </TableCell>
                       <TableCell className="font-medium text-foreground">{product.name}</TableCell>
                       <TableCell>
-                        <Badge variant="outline" className="text-xs capitalize">{product.category}</Badge>
+                        <Badge variant="outline" className="text-xs capitalize">
+                          {product.category}
+                        </Badge>
                       </TableCell>
-                      <TableCell className="text-muted-foreground">{formatCurrency(product.price)}</TableCell>
+                      <TableCell className="text-muted-foreground">
+                        {formatCurrency(product.price)}
+                      </TableCell>
                       <TableCell className="text-foreground">{qty}</TableCell>
                       <TableCell className="text-right font-medium text-foreground">
                         {formatCurrency(revenue)}
@@ -939,11 +1081,15 @@ export function ReportsView() {
                   <div className="flex flex-col gap-3">
                     {guestsByCountry.slice(0, 6).map((c) => (
                       <div key={c.country} className="flex items-center gap-3">
-                        <Badge variant="outline" className="text-xs w-8 justify-center shrink-0">{c.country}</Badge>
+                        <Badge variant="outline" className="text-xs w-8 justify-center shrink-0">
+                          {c.country}
+                        </Badge>
                         <div className="flex-1">
                           <div className="flex items-center justify-between mb-1">
                             <span className="text-sm text-foreground">{c.country}</span>
-                            <span className="text-xs text-muted-foreground">{c.count} huespedes ({c.percent}%)</span>
+                            <span className="text-xs text-muted-foreground">
+                              {c.count} huespedes ({c.percent}%)
+                            </span>
                           </div>
                           <Progress value={c.percent} className="h-2" />
                         </div>
@@ -1007,34 +1153,54 @@ export function ReportsView() {
                 </TableHeader>
                 <TableBody>
                   {reservations
-                    .filter((r) => r.status !== 'cancelada')
+                    .filter((r) => r.status !== "cancelada")
                     .slice(0, 10)
                     .map((res) => {
-                      const guest = guests.find((g) => g.id === res.guestId)
-                      const room = roomById.get(res.roomId)
+                      const guest = guests.find((g) => g.id === res.guestId);
+                      const room = roomById.get(res.roomId);
                       return (
                         <TableRow key={res.id}>
-                          <TableCell className="font-medium text-foreground">{guest?.name}</TableCell>
-                          <TableCell>
-                            <Badge variant="outline" className="text-xs">{guest?.country}</Badge>
+                          <TableCell className="font-medium text-foreground">
+                            {guest?.name}
                           </TableCell>
                           <TableCell>
-                            <Badge variant="secondary" className="text-xs">Hab. {room?.number}</Badge>
-                          </TableCell>
-                          <TableCell className="text-muted-foreground text-sm">{res.checkIn}</TableCell>
-                          <TableCell className="text-muted-foreground text-sm">{res.checkOut}</TableCell>
-                          <TableCell>
-                            <Badge className={`text-xs border-0 ${
-                              res.status === "checkin" ? "bg-emerald-100 text-emerald-800" :
-                              res.status === "confirmada" ? "bg-sky-100 text-sky-800" :
-                              "bg-muted text-muted-foreground"
-                            }`}>
-                              {res.status === "checkin" ? "Check-in" : res.status === "confirmada" ? "Confirmada" : res.status}
+                            <Badge variant="outline" className="text-xs">
+                              {guest?.country}
                             </Badge>
                           </TableCell>
-                          <TableCell className="text-right font-medium text-foreground">{formatCurrency(res.totalAmount)}</TableCell>
+                          <TableCell>
+                            <Badge variant="secondary" className="text-xs">
+                              Hab. {room?.number}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-muted-foreground text-sm">
+                            {res.checkIn}
+                          </TableCell>
+                          <TableCell className="text-muted-foreground text-sm">
+                            {res.checkOut}
+                          </TableCell>
+                          <TableCell>
+                            <Badge
+                              className={`text-xs border-0 ${
+                                res.status === "checkin"
+                                  ? "bg-emerald-100 text-emerald-800"
+                                  : res.status === "confirmada"
+                                    ? "bg-sky-100 text-sky-800"
+                                    : "bg-muted text-muted-foreground"
+                              }`}
+                            >
+                              {res.status === "checkin"
+                                ? "Check-in"
+                                : res.status === "confirmada"
+                                  ? "Confirmada"
+                                  : res.status}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-right font-medium text-foreground">
+                            {formatCurrency(res.totalAmount)}
+                          </TableCell>
                         </TableRow>
-                      )
+                      );
                     })}
                 </TableBody>
               </Table>
@@ -1056,14 +1222,26 @@ export function ReportsView() {
                 <Label htmlFor="expense-category">Categoria</Label>
                 <Select
                   value={expenseForm.category}
-                  onValueChange={(v) => setExpenseForm({ ...expenseForm, category: v as Expense["category"] })}
+                  onValueChange={(v) =>
+                    setExpenseForm({ ...expenseForm, category: v as Expense["category"] })
+                  }
                 >
                   <SelectTrigger id="expense-category">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {(["mantenimiento", "limpieza", "servicios", "nominas", "otros"] as Expense["category"][]).map((c) => (
-                      <SelectItem key={c} value={c}>{c.charAt(0).toUpperCase() + c.slice(1)}</SelectItem>
+                    {(
+                      [
+                        "mantenimiento",
+                        "limpieza",
+                        "servicios",
+                        "nominas",
+                        "otros",
+                      ] as Expense["category"][]
+                    ).map((c) => (
+                      <SelectItem key={c} value={c}>
+                        {c.charAt(0).toUpperCase() + c.slice(1)}
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -1101,7 +1279,9 @@ export function ReportsView() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setExpenseDialogOpen(false)}>Cancelar</Button>
+            <Button variant="outline" onClick={() => setExpenseDialogOpen(false)}>
+              Cancelar
+            </Button>
             <Button onClick={handleCreateExpense} disabled={creatingExpense}>
               {creatingExpense ? "Guardando..." : "Guardar gasto"}
             </Button>
@@ -1132,5 +1312,5 @@ export function ReportsView() {
           )
         : null}
     </div>
-  )
+  );
 }

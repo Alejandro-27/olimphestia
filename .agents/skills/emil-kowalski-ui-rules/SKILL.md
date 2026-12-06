@@ -79,7 +79,7 @@ Crear interfaces con movimiento natural y pulimento extremo. Las transiciones de
   duration-200 ease-out
 ">
   <DialogContent className="
-    data-[state=closed]:animate-out 
+    data-[state=closed]:animate-out
     data-[state=closed]:fade-out-0
     data-[state=closed]:zoom-out-95
     data-[state=closed]:slide-out-to-left-1/2
@@ -92,7 +92,7 @@ Crear interfaces con movimiento natural y pulimento extremo. Las transiciones de
 // Correcto: Lista con stagger
 <div className="space-y-2">
   {items.map((item, i) => (
-    <div 
+    <div
       key={item.id}
       className="animate-in fade-in-0 slide-in-from-bottom-2"
       style={{ animationDelay: `${i * 50}ms` }}
@@ -106,8 +106,10 @@ Crear interfaces con movimiento natural y pulimento extremo. Las transiciones de
 ### 4. Pulimento Extremo en Componentes Interactivos
 
 #### Botones Premium
+
 ```tsx
-<button className="
+<button
+  className="
   relative overflow-hidden
   bg-primary text-primary-foreground
   hover:bg-primary/90
@@ -117,27 +119,33 @@ Crear interfaces con movimiento natural y pulimento extremo. Las transiciones de
   transition-all duration-150 ease-out
   hover:shadow-sm active:shadow-none
   active:scale-[0.98]
-">
+"
+>
   <span className="relative z-10">Acción</span>
 </button>
 ```
 
 #### Cards con Profundidad
+
 ```tsx
-<Card className="
+<Card
+  className="
   border border-border
   hover:border-ring hover:shadow-md
   transition-all duration-200 ease-out
   cursor-pointer
   group
-">
+"
+>
   <CardContent className="p-4">
     <div className="flex items-center gap-3">
-      <div className="
+      <div
+        className="
         bg-primary/10 rounded-lg p-2
         group-hover:bg-primary/20
         transition-colors duration-150
-      ">
+      "
+      >
         <Icon className="h-5 w-5 text-primary" />
       </div>
       <div className="flex-1">
@@ -152,8 +160,10 @@ Crear interfaces con movimiento natural y pulimento extremo. Las transiciones de
 ```
 
 #### Inputs con Focus Premium
+
 ```tsx
-<input className="
+<input
+  className="
   w-full px-3 py-2
   border border-input bg-background
   hover:border-ring
@@ -161,19 +171,20 @@ Crear interfaces con movimiento natural y pulimento extremo. Las transiciones de
   disabled:opacity-50 disabled:cursor-not-allowed
   placeholder:text-muted-foreground
   transition-all duration-150 ease-out
-" />
+"
+/>
 ```
 
 ## Curvas de Animación Recomendadas
 
-| Tipo | Duración | Easing | Uso |
-|------|----------|--------|-----|
-| **Hover** | 150ms | ease-out | Feedback inmediato |
-| **Click** | 100ms | ease-in-out | Confirmación de acción |
-| **Entrada** | 200ms | ease-out | Aparecer en pantalla |
-| **Salida** | 150ms | ease-in | Desaparecer |
-| **Presencia** | 200ms | ease-out | Modales, drawers |
-| **Spring** | 300ms | spring | Animaciones orgánicas |
+| Tipo          | Duración | Easing      | Uso                    |
+| ------------- | -------- | ----------- | ---------------------- |
+| **Hover**     | 150ms    | ease-out    | Feedback inmediato     |
+| **Click**     | 100ms    | ease-in-out | Confirmación de acción |
+| **Entrada**   | 200ms    | ease-out    | Aparecer en pantalla   |
+| **Salida**    | 150ms    | ease-in     | Desaparecer            |
+| **Presencia** | 200ms    | ease-out    | Modales, drawers       |
+| **Spring**    | 300ms    | spring      | Animaciones orgánicas  |
 
 ## Tailwind Classes para Animaciones
 
@@ -214,6 +225,7 @@ data-[state=closed]:animate-out data-[state=closed]:fade-out-0
 ## Aplicación en el Proyecto
 
 Aplicar estos principios al refactorizar:
+
 - `frontend/components/views/` — Todas las vistas interactivas
 - `frontend/components/ui/` — Componentes personalizados
 - `frontend/app/globals.css` — Agregar variables de animación si es necesario

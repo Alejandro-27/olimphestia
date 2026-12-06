@@ -1,11 +1,11 @@
-import Link from "next/link"
-import { legalMetadata } from "@/lib/seo"
+import Link from "next/link";
+import { legalMetadata } from "@/lib/seo";
 
 export const metadata = legalMetadata(
   "Politica de privacidad",
   "Como tratamos los datos personales de huespedes, usuarios del sistema y consentimiento para su tratamiento.",
   "/legal/privacidad",
-)
+);
 
 export default function PrivacidadPage() {
   return (
@@ -25,8 +25,8 @@ export default function PrivacidadPage() {
         <p className="text-foreground">
           Los datos identificativos del negocio (razon social, identificacion fiscal, domicilio,
           telefono y correo de contacto) se configuran por un administrador del sistema desde{" "}
-          <span className="font-medium">Configuracion &gt; Negocio</span> y figuran en las facturas y
-          comprobantes emitidos.
+          <span className="font-medium">Configuracion &gt; Negocio</span> y figuran en las facturas
+          y comprobantes emitidos.
         </p>
       </section>
 
@@ -34,17 +34,17 @@ export default function PrivacidadPage() {
         <h2 className="text-xl font-semibold text-foreground">2. Datos que tratamos</h2>
         <ul className="list-disc space-y-1 pl-5 text-foreground marker:text-muted-foreground">
           <li>
-            <span className="font-medium">Datos de huespedes:</span> nombre, documento de
-            identidad, pais de residencia, email y telefono. El pais, email y telefono son
-            opcionales: solo se registran si el huesped los facilita.
+            <span className="font-medium">Datos de huespedes:</span> nombre, documento de identidad,
+            pais de residencia, email y telefono. El pais, email y telefono son opcionales: solo se
+            registran si el huesped los facilita.
           </li>
           <li>
             <span className="font-medium">Datos de la estancia:</span> fechas de entrada y salida,
             numero de huespedes, habitacion asignada y cargos de restaurante.
           </li>
           <li>
-            <span className="font-medium">Datos de facturacion:</span> importes, metodos de pago
-            y pagos realizados.
+            <span className="font-medium">Datos de facturacion:</span> importes, metodos de pago y
+            pagos realizados.
           </li>
           <li>
             <span className="font-medium">Datos de usuarios del sistema:</span> nombre, correo
@@ -85,8 +85,8 @@ export default function PrivacidadPage() {
         <h2 className="text-xl font-semibold text-foreground">6. Seguridad</h2>
         <p className="text-foreground">
           El acceso al sistema requiere autenticacion. Las contrasenas se almacenan como hash
-          (bcrypt), nunca en texto plano, y las sesiones se mantienen mediante cookies HttpOnly,
-          sin exposicion del token en el almacenamiento del navegador. Las copias de seguridad y el
+          (bcrypt), nunca en texto plano, y las sesiones se mantienen mediante cookies HttpOnly, sin
+          exposicion del token en el almacenamiento del navegador. Las copias de seguridad y el
           cifrado en transito dependen de la infraestructura de despliegue.
         </p>
       </section>
@@ -102,7 +102,9 @@ export default function PrivacidadPage() {
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="text-xl font-semibold text-foreground">8. Mencion a terceros y transferencias</h2>
+        <h2 className="text-xl font-semibold text-foreground">
+          8. Mencion a terceros y transferencias
+        </h2>
         <p className="text-foreground">
           El sistema no incorpora analitica ni terceros que capturen datos de los usuarios. Las
           transferencias internacionales, si las hubiera, se realizarian con las garantias
@@ -130,5 +132,5 @@ export default function PrivacidadPage() {
         .
       </p>
     </article>
-  )
+  );
 }

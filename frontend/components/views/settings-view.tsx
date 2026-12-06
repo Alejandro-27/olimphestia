@@ -1,19 +1,19 @@
-"use client"
+"use client";
 
-import { useEffect, useState } from "react"
-import { useTheme } from "next-themes"
-import { toast } from "sonner"
-import { useAuth } from "@/lib/auth-context"
-import { api } from "@/lib/api"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Separator } from "@/components/ui/separator"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import type { BusinessSettings } from "@/lib/types"
-import { Shield, Palette, Save, UserRound, AlertCircle, Loader2, Building2 } from "lucide-react"
+import { useEffect, useState } from "react";
+import { useTheme } from "next-themes";
+import { toast } from "sonner";
+import { useAuth } from "@/lib/auth-context";
+import { api } from "@/lib/api";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import type { BusinessSettings } from "@/lib/types";
+import { Shield, Palette, Save, UserRound, AlertCircle, Loader2, Building2 } from "lucide-react";
 
 const EMPTY_BUSINESS: BusinessSettings = {
   legalName: "",
@@ -22,58 +22,58 @@ const EMPTY_BUSINESS: BusinessSettings = {
   phone: "",
   email: "",
   jurisdiction: "",
-}
+};
 
 export function SettingsView() {
-  const { theme, setTheme } = useTheme()
-  const { user, refreshUser } = useAuth()
-  const isAdmin = user?.role === "admin"
+  const { theme, setTheme } = useTheme();
+  const { user, refreshUser } = useAuth();
+  const isAdmin = user?.role === "admin";
 
-  const [name, setName] = useState(user?.name ?? "")
-  const [tenantName, setHotelName] = useState(user?.tenantName ?? "")
-  const [saving, setSaving] = useState(false)
+  const [name, setName] = useState(user?.name ?? "");
+  const [tenantName, setHotelName] = useState(user?.tenantName ?? "");
+  const [saving, setSaving] = useState(false);
 
-  const [currentPassword, setCurrentPassword] = useState("")
-  const [newPassword, setNewPassword] = useState("")
-  const [confirmPassword, setConfirmPassword] = useState("")
-  const [changingPw, setChangingPw] = useState(false)
-  const [pwError, setPwError] = useState<string | null>(null)
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [changingPw, setChangingPw] = useState(false);
+  const [pwError, setPwError] = useState<string | null>(null);
 
-  const [business, setBusiness] = useState<BusinessSettings>(EMPTY_BUSINESS)
-  const [savingBusiness, setSavingBusiness] = useState(false)
-  const [loadingBusiness, setLoadingBusiness] = useState(false)
+  const [business, setBusiness] = useState<BusinessSettings>(EMPTY_BUSINESS);
+  const [savingBusiness, setSavingBusiness] = useState(false);
+  const [loadingBusiness, setLoadingBusiness] = useState(false);
 
   useEffect(() => {
     if (user) {
-      setName(user.name)
-      setHotelName(user.tenantName ?? "")
+      setName(user.name);
+      setHotelName(user.tenantName ?? "");
     }
-  }, [user])
+  }, [user]);
 
   useEffect(() => {
-    let cancelled = false
-    if (!isAdmin) return
-    setLoadingBusiness(true)
+    let cancelled = false;
+    if (!isAdmin) return;
+    setLoadingBusiness(true);
     api.settings
       .get()
       .then((data) => {
-        if (!cancelled) setBusiness({ ...EMPTY_BUSINESS, ...data })
+        if (!cancelled) setBusiness({ ...EMPTY_BUSINESS, ...data });
       })
       .catch((err) => {
         if (!cancelled) {
-          toast.error(err instanceof Error ? err.message : "Error al cargar los datos del negocio")
+          toast.error(err instanceof Error ? err.message : "Error al cargar los datos del negocio");
         }
       })
       .finally(() => {
-        if (!cancelled) setLoadingBusiness(false)
-      })
+        if (!cancelled) setLoadingBusiness(false);
+      });
     return () => {
-      cancelled = true
-    }
-  }, [isAdmin])
+      cancelled = true;
+    };
+  }, [isAdmin]);
 
   async function handleSaveBusiness() {
-    setSavingBusiness(true)
+    setSavingBusiness(true);
     try {
       const saved = await api.settings.update({
         legalName: business.legalName.trim(),
@@ -82,50 +82,50 @@ export function SettingsView() {
         phone: business.phone.trim(),
         email: business.email.trim(),
         jurisdiction: business.jurisdiction.trim(),
-      })
-      setBusiness({ ...EMPTY_BUSINESS, ...saved })
-      toast.success("Datos del negocio actualizados")
+      });
+      setBusiness({ ...EMPTY_BUSINESS, ...saved });
+      toast.success("Datos del negocio actualizados");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Error al guardar los datos del negocio")
+      toast.error(err instanceof Error ? err.message : "Error al guardar los datos del negocio");
     } finally {
-      setSavingBusiness(false)
+      setSavingBusiness(false);
     }
   }
 
   async function handleSaveProfile() {
-    setSaving(true)
+    setSaving(true);
     try {
-      await api.auth.updateProfile({ name })
-      await refreshUser()
-      toast.success("Perfil actualizado")
+      await api.auth.updateProfile({ name });
+      await refreshUser();
+      toast.success("Perfil actualizado");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Error al guardar el perfil")
+      toast.error(err instanceof Error ? err.message : "Error al guardar el perfil");
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
   }
 
   async function handleChangePassword() {
-    setPwError(null)
+    setPwError(null);
     if (newPassword.length < 8) {
-      setPwError("La nueva contrasena debe tener al menos 8 caracteres")
-      return
+      setPwError("La nueva contrasena debe tener al menos 8 caracteres");
+      return;
     }
     if (newPassword !== confirmPassword) {
-      setPwError("Las contrasenas no coinciden")
-      return
+      setPwError("Las contrasenas no coinciden");
+      return;
     }
-    setChangingPw(true)
+    setChangingPw(true);
     try {
-      await api.auth.changePassword({ currentPassword, newPassword })
-      setCurrentPassword("")
-      setNewPassword("")
-      setConfirmPassword("")
-      toast.success("Contrasena actualizada")
+      await api.auth.changePassword({ currentPassword, newPassword });
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      toast.success("Contrasena actualizada");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Error al cambiar la contrasena")
+      toast.error(err instanceof Error ? err.message : "Error al cambiar la contrasena");
     } finally {
-      setChangingPw(false)
+      setChangingPw(false);
     }
   }
 
@@ -189,11 +189,7 @@ export function SettingsView() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="grid gap-2">
                   <Label htmlFor="profile-name">Nombre</Label>
-                  <Input
-                    id="profile-name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                  />
+                  <Input id="profile-name" value={name} onChange={(e) => setName(e.target.value)} />
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="profile-hotel">Nombre del Hotel</Label>
@@ -207,7 +203,11 @@ export function SettingsView() {
               </div>
               <div className="flex justify-end">
                 <Button onClick={handleSaveProfile} disabled={saving}>
-                  {saving ? <Loader2 className="mr-1 size-4 animate-spin" aria-hidden="true" /> : <Save className="mr-1 size-4" aria-hidden="true" />}
+                  {saving ? (
+                    <Loader2 className="mr-1 size-4 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Save className="mr-1 size-4" aria-hidden="true" />
+                  )}
                   Guardar perfil
                 </Button>
               </div>
@@ -266,7 +266,9 @@ export function SettingsView() {
               </div>
               <div className="flex justify-end">
                 <Button variant="outline" onClick={handleChangePassword} disabled={changingPw}>
-                  {changingPw && <Loader2 className="mr-1 size-4 animate-spin" aria-hidden="true" />}
+                  {changingPw && (
+                    <Loader2 className="mr-1 size-4 animate-spin" aria-hidden="true" />
+                  )}
                   Actualizar contrasena
                 </Button>
               </div>
@@ -352,7 +354,10 @@ export function SettingsView() {
                     </div>
                   </div>
                   <div className="flex justify-end">
-                    <Button onClick={handleSaveBusiness} disabled={savingBusiness || loadingBusiness}>
+                    <Button
+                      onClick={handleSaveBusiness}
+                      disabled={savingBusiness || loadingBusiness}
+                    >
                       {savingBusiness ? (
                         <Loader2 className="mr-1 size-4 animate-spin" aria-hidden="true" />
                       ) : (
@@ -406,5 +411,5 @@ export function SettingsView() {
         </TabsContent>
       </Tabs>
     </div>
-  )
+  );
 }

@@ -13,4 +13,4 @@ export type {
   ReservationStatus,
   InvoiceStatus,
   ExpenseCategory,
-} from '@hotel/types'
+} from "@hotel/types";

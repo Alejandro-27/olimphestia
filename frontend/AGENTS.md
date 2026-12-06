@@ -13,7 +13,7 @@
 ```bash
 pnpm dev          # Next.js dev server (localhost:3000)
 pnpm build        # Build producción
-pnpm lint         # ESLint
+pnpm lint         # Oxlint
 pnpm test         # Vitest + React Testing Library (71 tests)
 ```
 
@@ -54,17 +54,20 @@ pnpm test         # Vitest + React Testing Library (71 tests)
 ## Convenciones
 
 ### Componentes
+
 - `"use client"` SOLO en componentes interactivos (modals, forms, etc.)
 - Componentes UI genéricos en `components/ui/` (shadcn, NO tocar sin razón)
 - Vistas en `components/views/` — UNA vista por archivo, una por módulo del sistema
 - No crear componentes de más de 300 líneas — dividir en sub-componentes
 
 ### Datos
+
 - **Todo se consume de la API real** (Fastify + PostgreSQL) via `lib/api.ts` — sin datos mock
 - Auth real: JWT con cookies httpOnly + refresh (roles `admin`/`recepcion`)
 - Re-exportar tipos de `@hotel/types` vía `lib/types.ts`
 
 ### Estilos
+
 - Tailwind CSS 4.2 utility-first
 - Tema claro/oscuro con CSS variables en `globals.css`
 - shadcn/ui como base de componentes
@@ -72,28 +75,30 @@ pnpm test         # Vitest + React Testing Library (71 tests)
 - Formateo: `formatCurrency()` para precios, `cn()` para class merging
 
 ### Forms
+
 - React Hook Form para formularios
 - Zod schemas en `lib/validations.ts`
 - Validación en submit, errores inline
 - Wizards multi-paso para reservas
 
 ### Testing
+
 - Vitest + React Testing Library
 - Tests en `*.test.ts` junto al archivo fuente
 - 71 tests pasando (utils, api, auth-context, validaciones, export-report, countries)
 
 ## Vistas del sistema
 
-| Vista | Archivo | Descripción |
-|-------|---------|-------------|
-| Dashboard | `dashboard-view.tsx` | KPIs, check-in rápido, stock bajo |
-| Calendario | `calendar-view.tsx` | Vista Gantt de reservas |
-| Huéspedes | `guests-view.tsx` | Lista (búsqueda server-side) + wizard de reserva |
-| TPV | `pos-view.tsx` | Punto de venta catering + inventario |
-| Facturación | `billing-view.tsx` | Facturas y pagos |
-| Habitaciones | `rooms-view.tsx` | Grid de habitaciones + gestión |
-| Configuración | `settings-view.tsx` | Perfil, contraseña, tema y datos del negocio (solo admin) |
-| Informes | `reports-view.tsx` | KPIs, financiero por periodo, gastos, export XLSX y PDF |
+| Vista         | Archivo              | Descripción                                               |
+| ------------- | -------------------- | --------------------------------------------------------- |
+| Dashboard     | `dashboard-view.tsx` | KPIs, check-in rápido, stock bajo                         |
+| Calendario    | `calendar-view.tsx`  | Vista Gantt de reservas                                   |
+| Huéspedes     | `guests-view.tsx`    | Lista (búsqueda server-side) + wizard de reserva          |
+| TPV           | `pos-view.tsx`       | Punto de venta catering + inventario                      |
+| Facturación   | `billing-view.tsx`   | Facturas y pagos                                          |
+| Habitaciones  | `rooms-view.tsx`     | Grid de habitaciones + gestión                            |
+| Configuración | `settings-view.tsx`  | Perfil, contraseña, tema y datos del negocio (solo admin) |
+| Informes      | `reports-view.tsx`   | KPIs, financiero por periodo, gastos, export XLSX y PDF   |
 
 ## Cosas que NO deben modificarse sin razón clara
 

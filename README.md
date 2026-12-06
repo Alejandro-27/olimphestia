@@ -22,19 +22,19 @@ pnpm dev:api    # Backend en http://localhost:3001
 
 ## Comandos
 
-| Comando | Descripción |
-|---|---|
-| `pnpm dev` | Frontend (servidor de desarrollo) |
-| `pnpm dev:api` | Backend (tsx watch) |
-| `pnpm build` | Build frontend |
-| `pnpm build:api` | Build backend (tsc → `dist/`) |
-| `pnpm lint` | ESLint frontend |
-| `pnpm test` | Vitest frontend |
-| `pnpm test:api` | Vitest backend (requiere PostgreSQL) |
-| `docker compose up -d` | Levantar PostgreSQL |
-| `pnpm --filter @hotel/backend db:migrate` | Aplicar migraciones |
-| `pnpm --filter @hotel/backend db:generate` | Generar migración desde el schema |
-| `pnpm --filter @hotel/backend seed` | Cargar datos de ejemplo |
+| Comando                                    | Descripción                          |
+| ------------------------------------------ | ------------------------------------ |
+| `pnpm dev`                                 | Frontend (servidor de desarrollo)    |
+| `pnpm dev:api`                             | Backend (tsx watch)                  |
+| `pnpm build`                               | Build frontend                       |
+| `pnpm build:api`                           | Build backend (tsc → `dist/`)        |
+| `pnpm lint`                                | ESLint frontend                      |
+| `pnpm test`                                | Vitest frontend                      |
+| `pnpm test:api`                            | Vitest backend (requiere PostgreSQL) |
+| `docker compose up -d`                     | Levantar PostgreSQL                  |
+| `pnpm --filter @hotel/backend db:migrate`  | Aplicar migraciones                  |
+| `pnpm --filter @hotel/backend db:generate` | Generar migración desde el schema    |
+| `pnpm --filter @hotel/backend seed`        | Cargar datos de ejemplo              |
 
 ## Estructura
 

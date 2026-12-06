@@ -1,16 +1,16 @@
-import type { Metadata } from "next"
-import Link from "next/link"
+import type { Metadata } from "next";
+import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Informacion legal",
   robots: { index: false, follow: true },
-}
+};
 
 const links = [
   { href: "/legal/privacidad", label: "Politica de privacidad" },
   { href: "/legal/terminos", label: "Terminos y condiciones" },
   { href: "/legal/reembolsos", label: "Cancelacion y reembolsos" },
-]
+];
 
 export default function LegalLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -35,5 +35,5 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
         {children}
       </main>
     </div>
-  )
+  );
 }

@@ -1,5 +1,7 @@
-import { z } from 'zod/v4'
+import { z } from "zod/v4";
 
-export const financialQuerySchema = z.object({
-  months: z.coerce.number().int().min(1).max(24).default(6),
-}).strict()
+export const financialQuerySchema = z
+  .object({
+    months: z.coerce.number().int().min(1).max(24).default(6),
+  })
+  .strict();

@@ -1,80 +1,76 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import Link from "next/link"
-import dynamic from "next/dynamic"
-import {
-  SidebarProvider,
-  SidebarInset,
-  SidebarTrigger,
-} from "@/components/ui/sidebar"
-import { AppSidebar } from "@/components/app-sidebar"
-import { LoadingScreen } from "@/components/ui/loading-screen"
-import { AuthScreen } from "@/components/auth-screen"
-import { ThemeToggle } from "@/components/theme-toggle"
-import { useAuth } from "@/lib/auth-context"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { useState } from "react";
+import Link from "next/link";
+import dynamic from "next/dynamic";
+import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
+import { AppSidebar } from "@/components/app-sidebar";
+import { LoadingScreen } from "@/components/ui/loading-screen";
+import { AuthScreen } from "@/components/auth-screen";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { useAuth } from "@/lib/auth-context";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
   Breadcrumb,
   BreadcrumbItem,
   BreadcrumbList,
   BreadcrumbPage,
-} from "@/components/ui/breadcrumb"
+} from "@/components/ui/breadcrumb";
 
 const viewFallback = () => (
   <div className="flex h-64 items-center justify-center text-sm text-muted-foreground">
     Cargando…
   </div>
-)
+);
 
 const DashboardView = dynamic(
   () => import("@/components/views/dashboard-view").then((m) => m.DashboardView),
   { ssr: false, loading: viewFallback },
-)
+);
 const CalendarView = dynamic(
   () => import("@/components/views/calendar-view").then((m) => m.CalendarView),
   { ssr: false, loading: viewFallback },
-)
+);
 const GuestsView = dynamic(
   () => import("@/components/views/guests-view").then((m) => m.GuestsView),
   { ssr: false, loading: viewFallback },
-)
-const PosView = dynamic(
-  () => import("@/components/views/pos-view").then((m) => m.PosView),
-  { ssr: false, loading: viewFallback },
-)
+);
+const PosView = dynamic(() => import("@/components/views/pos-view").then((m) => m.PosView), {
+  ssr: false,
+  loading: viewFallback,
+});
 const BillingView = dynamic(
   () => import("@/components/views/billing-view").then((m) => m.BillingView),
   { ssr: false, loading: viewFallback },
-)
-const RoomsView = dynamic(
-  () => import("@/components/views/rooms-view").then((m) => m.RoomsView),
-  { ssr: false, loading: viewFallback },
-)
+);
+const RoomsView = dynamic(() => import("@/components/views/rooms-view").then((m) => m.RoomsView), {
+  ssr: false,
+  loading: viewFallback,
+});
 const SettingsView = dynamic(
   () => import("@/components/views/settings-view").then((m) => m.SettingsView),
   { ssr: false, loading: viewFallback },
-)
+);
 const ReportsView = dynamic(
   () => import("@/components/views/reports-view").then((m) => m.ReportsView),
   { ssr: false, loading: viewFallback },
-)
+);
 const AdminRequestsView = dynamic(
   () => import("@/components/views/admin-requests-view").then((m) => m.AdminRequestsView),
   { ssr: false, loading: viewFallback },
-)
+);
 const TenantsView = dynamic(
   () => import("@/components/views/tenants-view").then((m) => m.TenantsView),
   { ssr: false, loading: viewFallback },
-)
+);
 const RecepcionCreateView = dynamic(
   () => import("@/components/views/recepcion-create-view").then((m) => m.RecepcionCreateView),
   { ssr: false, loading: viewFallback },
-)
+);
 const SystemReportsView = dynamic(
   () => import("@/components/views/system-reports-view").then((m) => m.SystemReportsView),
   { ssr: false, loading: viewFallback },
-)
+);
 
 const viewTitles: Record<string, string> = {
   dashboard: "Panel de Control",
@@ -89,18 +85,18 @@ const viewTitles: Record<string, string> = {
   tenants: "Gestión de Hoteles",
   recepcionCreate: "Crear Recepcionista",
   systemReports: "Informes del Sistema",
-}
+};
 
 export default function Page() {
-  const [activeView, setActiveView] = useState("dashboard")
-  const { user, isLoading, isPending, logout } = useAuth()
+  const [activeView, setActiveView] = useState("dashboard");
+  const { user, isLoading, isPending, logout } = useAuth();
 
   if (isLoading) {
-    return <LoadingScreen />
+    return <LoadingScreen />;
   }
 
   if (!user) {
-    return <AuthScreen />
+    return <AuthScreen />;
   }
 
   if (isPending) {
@@ -110,12 +106,12 @@ export default function Page() {
           <AlertTitle>Cuenta pendiente de aprobación</AlertTitle>
           <AlertDescription>
             Su cuenta ({user.email}) ha sido creada pero aún no ha sido activada por el
-            administrador del sistema. Espere a que se le asigne un hotel y un rol antes de
-            poder iniciar sesión.
+            administrador del sistema. Espere a que se le asigne un hotel y un rol antes de poder
+            iniciar sesión.
           </AlertDescription>
         </Alert>
       </div>
-    )
+    );
   }
 
   return (
@@ -144,7 +140,11 @@ export default function Page() {
           <div className="ml-auto flex items-center gap-2">
             <ThemeToggle />
             <span className="text-xs text-muted-foreground hidden sm:block">
-              {new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short", year: "numeric" }).format(new Date())}
+              {new Intl.DateTimeFormat("es-ES", {
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+              }).format(new Date())}
             </span>
           </div>
         </header>
@@ -165,7 +165,9 @@ export default function Page() {
           {activeView === "systemReports" && <SystemReportsView onNavigate={setActiveView} />}
 
           <footer className="mt-8 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 border-t pt-4 text-xs text-muted-foreground">
-            <span>&copy; {new Date().getFullYear()} {user.tenantName?.trim() || "HotelManager"}</span>
+            <span>
+              &copy; {new Date().getFullYear()} {user.tenantName?.trim() || "HotelManager"}
+            </span>
             <Link href="/legal/privacidad" className="hover:text-foreground hover:underline">
               Privacidad
             </Link>
@@ -179,5 +181,5 @@ export default function Page() {
         </main>
       </SidebarInset>
     </SidebarProvider>
-  )
+  );
 }

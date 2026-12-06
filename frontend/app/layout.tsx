@@ -1,58 +1,54 @@
-import type { Metadata } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
-import { ThemeProvider } from '@/components/theme-provider'
-import { AuthProvider } from '@/lib/auth-context'
-import { Toaster } from '@/components/ui/sonner'
-import { SITE_NAME, SITE_URL } from '@/lib/seo'
-import './globals.css'
-
-const _geist = Geist({ subsets: ["latin"] });
-const _geistMono = Geist_Mono({ subsets: ["latin"] });
+import type { Metadata } from "next";
+import { ThemeProvider } from "@/components/theme-provider";
+import { AuthProvider } from "@/lib/auth-context";
+import { Toaster } from "@/components/ui/sonner";
+import { SITE_NAME, SITE_URL } from "@/lib/seo";
+import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'HotelManager - PMS & POS',
+    default: "HotelManager - PMS & POS",
     template: `%s | ${SITE_NAME}`,
   },
-  description: 'Sistema de gestion hotelera y punto de venta para catering',
+  description: "Sistema de gestion hotelera y punto de venta para catering",
   robots: { index: false, follow: false },
   openGraph: {
-    type: 'website',
-    locale: 'es_ES',
+    type: "website",
+    locale: "es_ES",
     siteName: SITE_NAME,
-    title: 'HotelManager - PMS & POS',
-    description: 'Sistema de gestion hotelera y punto de venta para catering',
-    url: '/',
+    title: "HotelManager - PMS & POS",
+    description: "Sistema de gestion hotelera y punto de venta para catering",
+    url: "/",
   },
   twitter: {
-    card: 'summary',
-    title: 'HotelManager - PMS & POS',
-    description: 'Sistema de gestion hotelera y punto de venta para catering',
+    card: "summary",
+    title: "HotelManager - PMS & POS",
+    description: "Sistema de gestion hotelera y punto de venta para catering",
   },
   icons: {
     icon: [
       {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
+        url: "/icon-light-32x32.png",
+        media: "(prefers-color-scheme: light)",
       },
       {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
+        url: "/icon-dark-32x32.png",
+        media: "(prefers-color-scheme: dark)",
       },
       {
-        url: '/icon.svg',
-        type: 'image/svg+xml',
+        url: "/icon.svg",
+        type: "image/svg+xml",
       },
     ],
-    apple: '/apple-icon.png',
+    apple: "/apple-icon.png",
   },
-}
+};
 
 export default function RootLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode
+  children: React.ReactNode;
 }>) {
   return (
     <html lang="es" suppressHydrationWarning>
@@ -66,12 +62,10 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <AuthProvider>
-            {children}
-          </AuthProvider>
+          <AuthProvider>{children}</AuthProvider>
         </ThemeProvider>
         <Toaster richColors closeButton position="top-right" />
       </body>
     </html>
-  )
+  );
 }

@@ -1,17 +1,19 @@
-"use client"
+"use client";
 
-import * as React from "react"
+import * as React from "react";
 
-import { Input } from "@/components/ui/input"
-import { cn, isBlockedNumberKey, sanitizeDecimalInput, sanitizeIntegerInput } from "@/lib/utils"
+import { Input } from "@/components/ui/input";
+import { cn, isBlockedNumberKey, sanitizeDecimalInput, sanitizeIntegerInput } from "@/lib/utils";
 
-type NumericMode = "decimal" | "integer"
+type NumericMode = "decimal" | "integer";
 
-interface NumericInputProps
-  extends Omit<React.ComponentProps<typeof Input>, "type" | "value" | "onChange" | "inputMode"> {
-  value: string
-  onValueChange: (value: string) => void
-  mode?: NumericMode
+interface NumericInputProps extends Omit<
+  React.ComponentProps<typeof Input>,
+  "type" | "value" | "onChange" | "inputMode"
+> {
+  value: string;
+  onValueChange: (value: string) => void;
+  mode?: NumericMode;
 }
 
 export function NumericInput({
@@ -24,46 +26,46 @@ export function NumericInput({
   "aria-invalid": ariaInvalid,
   ...props
 }: NumericInputProps) {
-  const [error, setError] = React.useState<string | null>(null)
+  const [error, setError] = React.useState<string | null>(null);
 
   const message =
-    mode === "integer" ? "Solo se permiten numeros enteros" : "Solo se permiten numeros"
+    mode === "integer" ? "Solo se permiten numeros enteros" : "Solo se permiten numeros";
 
   React.useEffect(() => {
-    if (!error) return
-    const timeout = setTimeout(() => setError(null), 3000)
-    return () => clearTimeout(timeout)
-  }, [error])
+    if (!error) return;
+    const timeout = setTimeout(() => setError(null), 3000);
+    return () => clearTimeout(timeout);
+  }, [error]);
 
   function isAllowedChar(key: string) {
-    if (key >= "0" && key <= "9") return true
-    if (mode === "decimal" && (key === "." || key === ",")) return true
-    return false
+    if (key >= "0" && key <= "9") return true;
+    if (mode === "decimal" && (key === "." || key === ",")) return true;
+    return false;
   }
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
-    onKeyDown?.(event)
-    if (event.defaultPrevented) return
-    if (event.ctrlKey || event.metaKey || event.altKey) return
+    onKeyDown?.(event);
+    if (event.defaultPrevented) return;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (isBlockedNumberKey(event.key)) {
-      event.preventDefault()
-      setError(message)
-      return
+      event.preventDefault();
+      setError(message);
+      return;
     }
-    if (event.key.length !== 1) return
-    if (isAllowedChar(event.key)) setError(null)
+    if (event.key.length !== 1) return;
+    if (isAllowedChar(event.key)) setError(null);
     else {
-      event.preventDefault()
-      setError(message)
+      event.preventDefault();
+      setError(message);
     }
   }
 
   function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
-    const raw = event.target.value
-    const sanitized = mode === "integer" ? sanitizeIntegerInput(raw) : sanitizeDecimalInput(raw)
-    const normalized = mode === "integer" ? raw : raw.replace(",", ".")
-    setError(sanitized === normalized ? null : message)
-    onValueChange(sanitized)
+    const raw = event.target.value;
+    const sanitized = mode === "integer" ? sanitizeIntegerInput(raw) : sanitizeDecimalInput(raw);
+    const normalized = mode === "integer" ? raw : raw.replace(",", ".");
+    setError(sanitized === normalized ? null : message);
+    onValueChange(sanitized);
   }
 
   return (
@@ -85,5 +87,5 @@ export function NumericInput({
         </p>
       )}
     </>
-  )
+  );
 }

@@ -30,20 +30,24 @@ pnpm dev:api                                  # Backend en http://localhost:3001
 
 ## Comandos
 
-| Comando | Descripción |
-|---|---|
-| `pnpm dev` | Frontend (Next.js dev server) |
-| `pnpm dev:api` | Backend (tsx watch) |
-| `pnpm build` | Build frontend |
-| `pnpm build:api` | Build backend (tsc → `dist/`) |
-| `pnpm lint` | ESLint frontend |
-| `pnpm test` | Vitest frontend (73 tests) |
-| `pnpm test:api` | Vitest backend (46 tests, requiere PostgreSQL) |
-| `docker compose up -d` | Levantar PostgreSQL |
-| `pnpm --filter @hotel/backend db:migrate` | Aplicar migraciones |
-| `pnpm --filter @hotel/backend db:generate` | Generar migración desde schema |
-| `pnpm --filter @hotel/backend seed` | Cargar datos de ejemplo |
-| `pnpm --filter @hotel/backend start` | Ejecutar backend (producción) |
+| Comando                                    | Descripción                                    |
+| ------------------------------------------ | ---------------------------------------------- |
+| `pnpm dev`                                 | Frontend (Next.js dev server)                  |
+| `pnpm dev:api`                             | Backend (tsx watch)                            |
+| `pnpm build`                               | Build frontend                                 |
+| `pnpm build:api`                           | Build backend (tsc → `dist/`)                  |
+| `pnpm lint`                                | Oxlint (todo el monorepo)                      |
+| `pnpm lint:fix`                            | Oxlint con autocorrección                      |
+| `pnpm format`                              | Oxfmt: aplica formateo                         |
+| `pnpm format:check`                        | Oxfmt: verifica formateo sin modificar         |
+| `pnpm check`                               | Ejecuta lint + format:check                    |
+| `pnpm test`                                | Vitest frontend (73 tests)                     |
+| `pnpm test:api`                            | Vitest backend (46 tests, requiere PostgreSQL) |
+| `docker compose up -d`                     | Levantar PostgreSQL                            |
+| `pnpm --filter @hotel/backend db:migrate`  | Aplicar migraciones                            |
+| `pnpm --filter @hotel/backend db:generate` | Generar migración desde schema                 |
+| `pnpm --filter @hotel/backend seed`        | Cargar datos de ejemplo                        |
+| `pnpm --filter @hotel/backend start`       | Ejecutar backend (producción)                  |
 
 ## Estructura del monorepo
 
@@ -118,11 +122,13 @@ backend/                    ← @hotel/backend — Fastify API (PostgreSQL)
 ## Convenciones del proyecto
 
 ### Generales
+
 - Package manager: pnpm (NO npm)
 - Tipos de dominio SIEMPRE en `packages/types/src/index.ts` (nunca duplicar)
 - Git commits: mensajes descriptivos en español
 
 ### Frontend
+
 - Componentes UI en `frontend/components/ui/` siguen el patrón shadcn/ui
 - Vistas principales en `frontend/components/views/` — una por módulo
 - `"use client"` solo en componentes interactivos
@@ -131,6 +137,7 @@ backend/                    ← @hotel/backend — Fastify API (PostgreSQL)
 - Testing: archivos `*.test.ts` junto al fuente
 
 ### Backend
+
 - Módulos en `backend/src/modules/{nombre}/` con `routes.ts`, `service.ts`, `schemas.ts`
 - Imports con extensión `.js` (moduleResolution nodenext)
 - Transactions **async** (PostgreSQL driver es async)

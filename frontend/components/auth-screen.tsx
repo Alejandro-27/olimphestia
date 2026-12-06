@@ -1,62 +1,80 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import Link from "next/link"
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { Building2, Eye, EyeOff, ArrowRight, UserPlus, LogIn, AlertCircle, CalendarDays, Receipt, Store, BarChart3, CheckCircle2 } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { loginSchema, registerSchema, type LoginFormData, type RegisterFormData } from "@/lib/validations"
-import { useAuth } from "@/lib/auth-context"
-import { ThemeToggle } from "@/components/theme-toggle"
+import { useState } from "react";
+import Link from "next/link";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  Building2,
+  Eye,
+  EyeOff,
+  ArrowRight,
+  UserPlus,
+  LogIn,
+  AlertCircle,
+  CalendarDays,
+  Receipt,
+  Store,
+  BarChart3,
+  CheckCircle2,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  loginSchema,
+  registerSchema,
+  type LoginFormData,
+  type RegisterFormData,
+} from "@/lib/validations";
+import { useAuth } from "@/lib/auth-context";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export function AuthScreen() {
-  const { login: doLogin, register: doRegister } = useAuth()
-  const [showPassword, setShowPassword] = useState(false)
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
-  const [loginLoading, setLoginLoading] = useState(false)
-  const [registerLoading, setRegisterLoading] = useState(false)
-  const [registerSuccess, setRegisterSuccess] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { login: doLogin, register: doRegister } = useAuth();
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [loginLoading, setLoginLoading] = useState(false);
+  const [registerLoading, setRegisterLoading] = useState(false);
+  const [registerSuccess, setRegisterSuccess] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const loginForm = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: "", password: "" },
-  })
+  });
 
   const registerForm = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
     defaultValues: { name: "", email: "", password: "", confirmPassword: "", acceptTerms: false },
-  })
+  });
 
   async function handleLogin(data: LoginFormData) {
-    setLoginLoading(true)
-    setError(null)
+    setLoginLoading(true);
+    setError(null);
     try {
-      await doLogin(data)
+      await doLogin(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al iniciar sesion")
+      setError(err instanceof Error ? err.message : "Error al iniciar sesion");
     } finally {
-      setLoginLoading(false)
+      setLoginLoading(false);
     }
   }
 
   async function handleRegister(data: RegisterFormData) {
-    setRegisterLoading(true)
-    setError(null)
-    setRegisterSuccess(false)
+    setRegisterLoading(true);
+    setError(null);
+    setRegisterSuccess(false);
     try {
-      await doRegister(data)
-      setRegisterSuccess(true)
+      await doRegister(data);
+      setRegisterSuccess(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al crear la cuenta")
+      setError(err instanceof Error ? err.message : "Error al crear la cuenta");
     } finally {
-      setRegisterLoading(false)
+      setRegisterLoading(false);
     }
   }
 
@@ -90,7 +108,8 @@ export function AuthScreen() {
             Todo tu hotel en una sola plataforma
           </h2>
           <p className="text-lg text-sidebar-foreground/70 leading-relaxed max-w-md">
-            Sistema integral de gestion hotelera con reservas, facturacion, punto de venta y control de inventario en una sola plataforma.
+            Sistema integral de gestion hotelera con reservas, facturacion, punto de venta y control
+            de inventario en una sola plataforma.
           </p>
 
           <div className="grid grid-cols-2 gap-4 pt-4">
@@ -107,7 +126,9 @@ export function AuthScreen() {
             <div className="rounded-lg bg-sidebar-accent/40 p-4">
               <Store className="mb-2 size-5" />
               <p className="text-sm font-semibold">Punto de venta</p>
-              <p className="text-sm text-sidebar-foreground/60">TPV de catering y control de stock</p>
+              <p className="text-sm text-sidebar-foreground/60">
+                TPV de catering y control de stock
+              </p>
             </div>
             <div className="rounded-lg bg-sidebar-accent/40 p-4">
               <BarChart3 className="mb-2 size-5" />
@@ -151,7 +172,10 @@ export function AuthScreen() {
             </TabsList>
 
             {error && (
-              <div role="alert" className="mb-4 flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
+              <div
+                role="alert"
+                className="mb-4 flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
+              >
                 <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                 <span>{error}</span>
               </div>
@@ -161,7 +185,9 @@ export function AuthScreen() {
             <TabsContent value="login">
               <Card className="border-border/50 shadow-lg">
                 <CardHeader className="space-y-1 pb-4">
-                  <CardTitle className="text-2xl font-bold text-foreground">Bienvenido de nuevo</CardTitle>
+                  <CardTitle className="text-2xl font-bold text-foreground">
+                    Bienvenido de nuevo
+                  </CardTitle>
                   <CardDescription className="text-muted-foreground">
                     Introduce tus credenciales para acceder al sistema
                   </CardDescription>
@@ -169,7 +195,9 @@ export function AuthScreen() {
                 <CardContent>
                   <form onSubmit={loginForm.handleSubmit(handleLogin)} className="space-y-4">
                     <div className="space-y-2">
-                      <Label htmlFor="login-email" className="text-foreground">Correo electronico</Label>
+                      <Label htmlFor="login-email" className="text-foreground">
+                        Correo electronico
+                      </Label>
                       <Input
                         id="login-email"
                         type="email"
@@ -178,13 +206,17 @@ export function AuthScreen() {
                         autoComplete="email"
                       />
                       {loginForm.formState.errors.email && (
-                        <p className="text-xs text-destructive">{loginForm.formState.errors.email.message}</p>
+                        <p className="text-xs text-destructive">
+                          {loginForm.formState.errors.email.message}
+                        </p>
                       )}
                     </div>
 
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
-                        <Label htmlFor="login-password" className="text-foreground">Contrasena</Label>
+                        <Label htmlFor="login-password" className="text-foreground">
+                          Contrasena
+                        </Label>
                         <button
                           type="button"
                           className="text-xs text-primary hover:text-primary/80 font-medium transition-colors"
@@ -207,24 +239,42 @@ export function AuthScreen() {
                           className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
                           aria-label={showPassword ? "Ocultar contrasena" : "Mostrar contrasena"}
                         >
-                          {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                          {showPassword ? (
+                            <EyeOff className="h-4 w-4" />
+                          ) : (
+                            <Eye className="h-4 w-4" />
+                          )}
                         </button>
                       </div>
                       {loginForm.formState.errors.password && (
-                        <p className="text-xs text-destructive">{loginForm.formState.errors.password.message}</p>
+                        <p className="text-xs text-destructive">
+                          {loginForm.formState.errors.password.message}
+                        </p>
                       )}
                     </div>
 
-                    <Button
-                      type="submit"
-                      className="w-full gap-2 h-10"
-                      disabled={loginLoading}
-                    >
+                    <Button type="submit" className="w-full gap-2 h-10" disabled={loginLoading}>
                       {loginLoading ? (
                         <span className="flex items-center gap-2">
-                          <svg aria-hidden="true" className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
-                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                          <svg
+                            aria-hidden="true"
+                            className="animate-spin h-4 w-4"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                          >
+                            <circle
+                              className="opacity-25"
+                              cx="12"
+                              cy="12"
+                              r="10"
+                              stroke="currentColor"
+                              strokeWidth="4"
+                            />
+                            <path
+                              className="opacity-75"
+                              fill="currentColor"
+                              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                            />
                           </svg>
                           Accediendo...
                         </span>
@@ -243,7 +293,9 @@ export function AuthScreen() {
                             <span className="w-full border-t border-border" />
                           </div>
                           <div className="relative flex justify-center text-xs uppercase">
-                            <span className="bg-card px-2 text-muted-foreground">Acceso rapido demo</span>
+                            <span className="bg-card px-2 text-muted-foreground">
+                              Acceso rapido demo
+                            </span>
                           </div>
                         </div>
 
@@ -252,10 +304,10 @@ export function AuthScreen() {
                           variant="outline"
                           className="w-full text-foreground"
                           onClick={() => {
-                            setError(null)
-                            loginForm.setValue("email", "admin@hotel.com")
-                            loginForm.setValue("password", "Admin123!")
-                            loginForm.handleSubmit(handleLogin)()
+                            setError(null);
+                            loginForm.setValue("email", "admin@hotel.com");
+                            loginForm.setValue("password", "Admin123!");
+                            loginForm.handleSubmit(handleLogin)();
                           }}
                         >
                           Entrar con credenciales demo
@@ -271,7 +323,9 @@ export function AuthScreen() {
             <TabsContent value="register">
               <Card className="border-border/50 shadow-lg">
                 <CardHeader className="space-y-1 pb-4">
-                  <CardTitle className="text-2xl font-bold text-foreground">Crear cuenta nueva</CardTitle>
+                  <CardTitle className="text-2xl font-bold text-foreground">
+                    Crear cuenta nueva
+                  </CardTitle>
                   <CardDescription className="text-muted-foreground">
                     Registrate para comenzar a gestionar tu hotel
                   </CardDescription>
@@ -280,7 +334,9 @@ export function AuthScreen() {
                   <form onSubmit={registerForm.handleSubmit(handleRegister)} className="space-y-4">
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label htmlFor="reg-name" className="text-foreground">Nombre completo</Label>
+                        <Label htmlFor="reg-name" className="text-foreground">
+                          Nombre completo
+                        </Label>
                         <Input
                           id="reg-name"
                           placeholder="Juan Perez"
@@ -288,13 +344,17 @@ export function AuthScreen() {
                           autoComplete="name"
                         />
                         {registerForm.formState.errors.name && (
-                          <p className="text-xs text-destructive">{registerForm.formState.errors.name.message}</p>
+                          <p className="text-xs text-destructive">
+                            {registerForm.formState.errors.name.message}
+                          </p>
                         )}
                       </div>
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="reg-email" className="text-foreground">Correo electronico</Label>
+                      <Label htmlFor="reg-email" className="text-foreground">
+                        Correo electronico
+                      </Label>
                       <Input
                         id="reg-email"
                         type="email"
@@ -303,13 +363,17 @@ export function AuthScreen() {
                         autoComplete="email"
                       />
                       {registerForm.formState.errors.email && (
-                        <p className="text-xs text-destructive">{registerForm.formState.errors.email.message}</p>
+                        <p className="text-xs text-destructive">
+                          {registerForm.formState.errors.email.message}
+                        </p>
                       )}
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label htmlFor="reg-password" className="text-foreground">Contrasena</Label>
+                        <Label htmlFor="reg-password" className="text-foreground">
+                          Contrasena
+                        </Label>
                         <div className="relative">
                           <Input
                             id="reg-password"
@@ -325,15 +389,23 @@ export function AuthScreen() {
                             className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
                             aria-label={showPassword ? "Ocultar contrasena" : "Mostrar contrasena"}
                           >
-                            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                            {showPassword ? (
+                              <EyeOff className="h-4 w-4" />
+                            ) : (
+                              <Eye className="h-4 w-4" />
+                            )}
                           </button>
                         </div>
                         {registerForm.formState.errors.password && (
-                          <p className="text-xs text-destructive">{registerForm.formState.errors.password.message}</p>
+                          <p className="text-xs text-destructive">
+                            {registerForm.formState.errors.password.message}
+                          </p>
                         )}
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="reg-confirm" className="text-foreground">Confirmar</Label>
+                        <Label htmlFor="reg-confirm" className="text-foreground">
+                          Confirmar
+                        </Label>
                         <div className="relative">
                           <Input
                             id="reg-confirm"
@@ -347,27 +419,47 @@ export function AuthScreen() {
                             type="button"
                             onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                             className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-                            aria-label={showConfirmPassword ? "Ocultar contrasena" : "Mostrar contrasena"}
+                            aria-label={
+                              showConfirmPassword ? "Ocultar contrasena" : "Mostrar contrasena"
+                            }
                           >
-                            {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                            {showConfirmPassword ? (
+                              <EyeOff className="h-4 w-4" />
+                            ) : (
+                              <Eye className="h-4 w-4" />
+                            )}
                           </button>
                         </div>
                         {registerForm.formState.errors.confirmPassword && (
-                          <p className="text-xs text-destructive">{registerForm.formState.errors.confirmPassword.message}</p>
+                          <p className="text-xs text-destructive">
+                            {registerForm.formState.errors.confirmPassword.message}
+                          </p>
                         )}
                       </div>
                     </div>
 
-                    <Button
-                      type="submit"
-                      className="w-full gap-2 h-10"
-                      disabled={registerLoading}
-                    >
+                    <Button type="submit" className="w-full gap-2 h-10" disabled={registerLoading}>
                       {registerLoading ? (
                         <span className="flex items-center gap-2">
-                          <svg aria-hidden="true" className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
-                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                          <svg
+                            aria-hidden="true"
+                            className="animate-spin h-4 w-4"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                          >
+                            <circle
+                              className="opacity-25"
+                              cx="12"
+                              cy="12"
+                              r="10"
+                              stroke="currentColor"
+                              strokeWidth="4"
+                            />
+                            <path
+                              className="opacity-75"
+                              fill="currentColor"
+                              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                            />
                           </svg>
                           Creando cuenta...
                         </span>
@@ -382,7 +474,10 @@ export function AuthScreen() {
                     {registerSuccess && (
                       <div className="mt-4 flex items-start gap-2 rounded-md border border-green/30 bg-green/5 p-3 text-sm text-green">
                         <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                        <span>Cuenta creada correctamente. Está pendiente de aprobación por el administrador.</span>
+                        <span>
+                          Cuenta creada correctamente. Está pendiente de aprobación por el
+                          administrador.
+                        </span>
                       </div>
                     )}
 
@@ -395,7 +490,10 @@ export function AuthScreen() {
                           onCheckedChange={(v) => registerForm.setValue("acceptTerms", v === true)}
                           aria-required="true"
                         />
-                        <Label htmlFor="reg-terms" className="text-xs font-normal text-muted-foreground leading-relaxed">
+                        <Label
+                          htmlFor="reg-terms"
+                          className="text-xs font-normal text-muted-foreground leading-relaxed"
+                        >
                           {"Acepto los "}
                           <Link
                             href="/legal/terminos"
@@ -430,5 +528,5 @@ export function AuthScreen() {
         </div>
       </div>
     </div>
-  )
+  );
 }

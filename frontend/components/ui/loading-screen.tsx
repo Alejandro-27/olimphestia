@@ -1,6 +1,6 @@
-"use client"
+"use client";
 
-import { Building2 } from "lucide-react"
+import { Building2 } from "lucide-react";
 
 export function LoadingScreen() {
   return (
@@ -16,5 +16,5 @@ export function LoadingScreen() {
       </div>
       <style>{`@keyframes loading { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }`}</style>
     </div>
-  )
+  );
 }

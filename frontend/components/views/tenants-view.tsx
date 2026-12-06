@@ -1,6 +1,6 @@
-"use client"
+"use client";
 
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect, useCallback } from "react";
 import {
   Table,
   TableBody,
@@ -8,9 +8,9 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+} from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Dialog,
   DialogContent,
@@ -18,154 +18,142 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog"
-import { Badge } from "@/components/ui/badge"
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-} from "@/components/ui/alert"
-import {
-  Plus,
-  Building2,
-  Trash2,
-  Edit,
-  ShieldAlert,
-  Loader2,
-  AlertCircle,
-} from "lucide-react"
-import { toast } from "@/components/ui/use-toast"
-import { api } from "@/lib/api"
-import type { TenantInfo, CreateTenantInput, UpdateTenantInput } from "@/lib/api"
+} from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Plus, Building2, Trash2, Edit, Loader2, AlertCircle } from "lucide-react";
+import { toast } from "@/components/ui/use-toast";
+import { api } from "@/lib/api";
+import type { TenantInfo } from "@/lib/api";
 
 function StatusBadge({ status }: { status: string }) {
   const variants: Record<string, string> = {
     activo: "bg-emerald-100 text-emerald-800 border-emerald-200",
     inactivo: "bg-slate-100 text-slate-600 border-slate-200",
-  }
+  };
   return (
     <Badge variant="secondary" className={variants[status] || "border-none"}>
       {status.charAt(0).toUpperCase() + status.slice(1)}
     </Badge>
-  )
+  );
 }
 
 export function TenantsView() {
-  const [tenants, setTenants] = useState<TenantInfo[]>([])
-  const [loading, setLoading] = useState(false)
-  const [saving, setSaving] = useState(false)
-  const [toggleSaving, setToggleSaving] = useState<string | null>(null)
-  const [openDialog, setOpenDialog] = useState(false)
-  const [openEditDialog, setOpenEditDialog] = useState(false)
-  const [openDeleteDialog, setOpenDeleteDialog] = useState(false)
-  const [selectedTenant, setSelectedTenant] = useState<TenantInfo | null>(null)
-  const [newName, setNewName] = useState("")
-  const [newSlug, setNewSlug] = useState("")
-  const [editName, setEditName] = useState("")
-  const [editSlug, setEditSlug] = useState("")
+  const [tenants, setTenants] = useState<TenantInfo[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [toggleSaving, setToggleSaving] = useState<string | null>(null);
+  const [openDialog, setOpenDialog] = useState(false);
+  const [openEditDialog, setOpenEditDialog] = useState(false);
+  const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
+  const [selectedTenant, setSelectedTenant] = useState<TenantInfo | null>(null);
+  const [newName, setNewName] = useState("");
+  const [newSlug, setNewSlug] = useState("");
+  const [editName, setEditName] = useState("");
+  const [editSlug, setEditSlug] = useState("");
 
   const fetchTenants = useCallback(async () => {
-    setLoading(true)
+    setLoading(true);
     try {
-      const data = await api.auth.tenants()
-      setTenants(data.tenants)
+      const data = await api.auth.tenants();
+      setTenants(data.tenants);
     } catch (err) {
       toast({
         title: "Error al cargar hoteles",
         description: err instanceof Error ? err.message : "Intente de nuevo",
         variant: "destructive",
-      })
+      });
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }, [])
+  }, []);
 
   useEffect(() => {
-    fetchTenants()
-  }, [fetchTenants])
+    fetchTenants();
+  }, [fetchTenants]);
 
   const handleCreateTenant = async () => {
-    setSaving(true)
+    setSaving(true);
     try {
-      await api.auth.createTenant({ name: newName, slug: newSlug })
-      toast({ title: "Hotel creado", description: "El hotel ha sido registrado en el sistema" })
-      setOpenDialog(false)
-      setNewName("")
-      setNewSlug("")
-      fetchTenants()
+      await api.auth.createTenant({ name: newName, slug: newSlug });
+      toast({ title: "Hotel creado", description: "El hotel ha sido registrado en el sistema" });
+      setOpenDialog(false);
+      setNewName("");
+      setNewSlug("");
+      fetchTenants();
     } catch (err) {
       toast({
         title: "Error al crear hotel",
         description: err instanceof Error ? err.message : "Intente de nuevo",
         variant: "destructive",
-      })
+      });
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
-  }
+  };
 
   const handleUpdateTenant = async () => {
-    if (!selectedTenant) return
-    setSaving(true)
+    if (!selectedTenant) return;
+    setSaving(true);
     try {
-      await api.auth.updateTenant(selectedTenant.id, { name: editName, slug: editSlug })
-      toast({ title: "Hotel actualizado", description: "Los datos del hotel se han guardado" })
-      setOpenEditDialog(false)
-      setEditName("")
-      setEditSlug("")
-      setSelectedTenant(null)
-      fetchTenants()
+      await api.auth.updateTenant(selectedTenant.id, { name: editName, slug: editSlug });
+      toast({ title: "Hotel actualizado", description: "Los datos del hotel se han guardado" });
+      setOpenEditDialog(false);
+      setEditName("");
+      setEditSlug("");
+      setSelectedTenant(null);
+      fetchTenants();
     } catch (err) {
       toast({
         title: "Error al actualizar hotel",
         description: err instanceof Error ? err.message : "Intente de nuevo",
         variant: "destructive",
-      })
+      });
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
-  }
+  };
 
   const handleToggleStatus = async (tenantId: string, currentStatus: string) => {
-    const newStatus = currentStatus === "activo" ? "inactivo" : "activo"
-    setToggleSaving(tenantId)
+    const newStatus = currentStatus === "activo" ? "inactivo" : "activo";
+    setToggleSaving(tenantId);
     try {
-      await api.auth.updateTenant(tenantId, { status: newStatus })
+      await api.auth.updateTenant(tenantId, { status: newStatus });
       toast({
         title: "Hotel actualizado",
         description: newStatus === "activo" ? "Hotel activado" : "Hotel desactivado",
-      })
-      fetchTenants()
+      });
+      fetchTenants();
     } catch (err) {
       toast({
         title: "Error al cambiar estado",
         description: err instanceof Error ? err.message : "Intente de nuevo",
         variant: "destructive",
-      })
+      });
     } finally {
-      setToggleSaving(null)
+      setToggleSaving(null);
     }
-  }
+  };
 
   const handleDeleteTenant = async () => {
-    if (!selectedTenant) return
-    setSaving(true)
+    if (!selectedTenant) return;
+    setSaving(true);
     try {
-      await api.auth.deleteTenant(selectedTenant.id)
-      toast({ title: "Hotel eliminado", description: "El hotel ha sido eliminado del sistema" })
-      setOpenDeleteDialog(false)
-      setSelectedTenant(null)
-      fetchTenants()
+      await api.auth.deleteTenant(selectedTenant.id);
+      toast({ title: "Hotel eliminado", description: "El hotel ha sido eliminado del sistema" });
+      setOpenDeleteDialog(false);
+      setSelectedTenant(null);
+      fetchTenants();
     } catch (err) {
       toast({
         title: "Error al eliminar hotel",
         description: err instanceof Error ? err.message : "Intente de nuevo",
         variant: "destructive",
-      })
+      });
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
-  }
+  };
 
   return (
     <div className="space-y-6">
@@ -177,10 +165,7 @@ export function TenantsView() {
             Administre todos los hoteles (tenants) registrados en el sistema.
           </p>
         </div>
-        <Button
-          onClick={() => setOpenDialog(true)}
-          disabled={saving}
-        >
+        <Button onClick={() => setOpenDialog(true)} disabled={saving}>
           <Plus className="mr-2 h-4 w-4" />
           Agregar Hotel
         </Button>
@@ -224,7 +209,10 @@ export function TenantsView() {
                 </TableCell>
                 <TableCell className="text-right">
                   {tenant.hasSuperadmin ? (
-                    <Badge variant="secondary" title="Hotel del superadministrador: no se puede desactivar">
+                    <Badge
+                      variant="secondary"
+                      title="Hotel del superadministrador: no se puede desactivar"
+                    >
                       Sistema
                     </Badge>
                   ) : (
@@ -236,18 +224,16 @@ export function TenantsView() {
                     >
                       {toggleSaving === tenant.id ? (
                         <Loader2 className="mr-2 h-3 w-3" />
+                      ) : tenant.status === "activo" ? (
+                        <>
+                          <AlertCircle className="mr-2 h-3 w-3" />
+                          Desactivar
+                        </>
                       ) : (
-                        tenant.status === "activo" ? (
-                          <>
-                            <AlertCircle className="mr-2 h-3 w-3" />
-                            Desactivar
-                          </>
-                        ) : (
-                          <>
-                            <Building2 className="mr-2 h-3 w-3" />
-                            Activar
-                          </>
-                        )
+                        <>
+                          <Building2 className="mr-2 h-3 w-3" />
+                          Activar
+                        </>
                       )}
                     </Button>
                   )}
@@ -255,10 +241,10 @@ export function TenantsView() {
                     size="sm"
                     variant="outline"
                     onClick={() => {
-                      setEditName(tenant.name)
-                      setEditSlug(tenant.slug)
-                      setSelectedTenant(tenant)
-                      setOpenEditDialog(true)
+                      setEditName(tenant.name);
+                      setEditSlug(tenant.slug);
+                      setSelectedTenant(tenant);
+                      setOpenEditDialog(true);
                     }}
                   >
                     <Edit className="mr-2 h-3 w-3" />
@@ -268,8 +254,8 @@ export function TenantsView() {
                     size="sm"
                     variant="destructive"
                     onClick={() => {
-                      setSelectedTenant(tenant)
-                      setOpenDeleteDialog(true)
+                      setSelectedTenant(tenant);
+                      setOpenDeleteDialog(true);
                     }}
                   >
                     <Trash2 className="mr-2 h-3 w-3" />
@@ -291,10 +277,13 @@ export function TenantsView() {
               Cree un nuevo hotel en el sistema. Cada usuario debe pertenecer a un hotel.
             </DialogDescription>
           </DialogHeader>
-          <form className="space-y-4" onSubmit={(e) => {
-            e.preventDefault()
-            handleCreateTenant()
-          }}>
+          <form
+            className="space-y-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleCreateTenant();
+            }}
+          >
             <div className="space-y-2">
               <label className="text-sm font-medium">Nombre del hotel</label>
               <Input
@@ -317,10 +306,7 @@ export function TenantsView() {
           </form>
           <DialogFooter>
             <Button onClick={() => setOpenDialog(false)}>Cancelar</Button>
-            <Button
-              onClick={() => handleCreateTenant()}
-              disabled={saving || !newName || !newSlug}
-            >
+            <Button onClick={() => handleCreateTenant()} disabled={saving || !newName || !newSlug}>
               {saving ? <Loader2 className="mr-2 h-3 w-3" /> : <Plus className="mr-2 h-3 w-3" />}
               Crear
             </Button>
@@ -337,26 +323,21 @@ export function TenantsView() {
               Modifique los datos del hotel <strong>{selectedTenant?.name}</strong>.
             </DialogDescription>
           </DialogHeader>
-          <form className="space-y-4" onSubmit={(e) => {
-            e.preventDefault()
-            handleUpdateTenant()
-          }}>
+          <form
+            className="space-y-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleUpdateTenant();
+            }}
+          >
             <div className="space-y-2">
               <label className="text-sm font-medium">Nombre del hotel</label>
-              <Input
-                value={editName}
-                onChange={(e) => setEditName(e.target.value)}
-              />
+              <Input value={editName} onChange={(e) => setEditName(e.target.value)} />
             </div>
             <div className="space-y-2">
               <label className="text-sm font-medium">Slug</label>
-              <Input
-                value={editSlug}
-                onChange={(e) => setEditSlug(e.target.value)}
-              />
-              <p className="text-xs text-muted-foreground">
-                Solo minúsculas, números y guiones.
-              </p>
+              <Input value={editSlug} onChange={(e) => setEditSlug(e.target.value)} />
+              <p className="text-xs text-muted-foreground">Solo minúsculas, números y guiones.</p>
             </div>
           </form>
           <DialogFooter>
@@ -384,11 +365,7 @@ export function TenantsView() {
           </DialogHeader>
           <DialogFooter>
             <Button onClick={() => setOpenDeleteDialog(false)}>Cancelar</Button>
-            <Button
-              onClick={() => handleDeleteTenant()}
-              disabled={saving}
-              variant="destructive"
-            >
+            <Button onClick={() => handleDeleteTenant()} disabled={saving} variant="destructive">
               {saving ? <Loader2 className="mr-2 h-3 w-3" /> : <Trash2 className="mr-2 h-3 w-3" />}
               Eliminar
             </Button>
@@ -396,5 +373,5 @@ export function TenantsView() {
         </DialogContent>
       </Dialog>
     </div>
-  )
+  );
 }

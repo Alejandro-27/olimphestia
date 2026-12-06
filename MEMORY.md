@@ -29,11 +29,11 @@ Documento de **estado dinámico** del proyecto. Complementa a `AGENTS.md` (conve
 
 ## Conteos verificados (fuentes: comandos de test)
 
-| Recurso | Conteo | Fuente |
-|---|---|---|
-| Frontend | 73 tests | `pnpm test` (verificado 2026-11-16, 73/73) |
-| Backend | 46 tests | `pnpm test:api` (verificado 2026-11-16, 46/46) |
-| Bruno | 46 requests | `backend/bruno/` |
+| Recurso  | Conteo      | Fuente                                         |
+| -------- | ----------- | ---------------------------------------------- |
+| Frontend | 73 tests    | `pnpm test` (verificado 2026-11-16, 73/73)     |
+| Backend  | 46 tests    | `pnpm test:api` (verificado 2026-11-16, 46/46) |
+| Bruno    | 46 requests | `backend/bruno/`                               |
 
 ## Decisiones recientes (con su porqué)
 

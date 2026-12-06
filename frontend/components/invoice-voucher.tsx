@@ -1,16 +1,16 @@
-"use client"
+"use client";
 
-import type { Invoice, Guest, Reservation, Room, BusinessSettings } from "@/lib/types"
-import { formatCurrency } from "@/lib/utils"
-import { invoiceStatusConfig } from "@/lib/constants"
+import type { Invoice, Guest, Reservation, Room, BusinessSettings } from "@/lib/types";
+import { formatCurrency } from "@/lib/utils";
+import { invoiceStatusConfig } from "@/lib/constants";
 
 interface InvoiceVoucherProps {
-  invoice: Invoice
-  guest: Guest | null | undefined
-  reservation: Reservation | null | undefined
-  room: Room | null | undefined
-  productName: (productId: string) => string | undefined
-  business?: Partial<BusinessSettings>
+  invoice: Invoice;
+  guest: Guest | null | undefined;
+  reservation: Reservation | null | undefined;
+  room: Room | null | undefined;
+  productName: (productId: string) => string | undefined;
+  business?: Partial<BusinessSettings>;
 }
 
 export function InvoiceVoucher({
@@ -21,7 +21,7 @@ export function InvoiceVoucher({
   productName,
   business = {},
 }: InvoiceVoucherProps) {
-  const status = invoiceStatusConfig[invoice.status]
+  const status = invoiceStatusConfig[invoice.status];
 
   return (
     <div className="voucher-print">
@@ -55,7 +55,9 @@ export function InvoiceVoucher({
         </div>
         <div className="voucher-section">
           <p className="voucher-label">HABITACION</p>
-          <p className="voucher-value">Hab. {room?.number} — {room?.type}</p>
+          <p className="voucher-value">
+            Hab. {room?.number} — {room?.type}
+          </p>
           <p className="voucher-small">Check-in: {reservation?.checkIn}</p>
           <p className="voucher-small">Check-out: {reservation?.checkOut}</p>
         </div>
@@ -72,7 +74,9 @@ export function InvoiceVoucher({
           <span>Alojamiento Hab. {room?.number}</span>
           <span>{invoice.roomNights.nights} noches</span>
           <span>{formatCurrency(invoice.roomNights.pricePerNight)}</span>
-          <span>{formatCurrency(invoice.roomNights.nights * invoice.roomNights.pricePerNight)}</span>
+          <span>
+            {formatCurrency(invoice.roomNights.nights * invoice.roomNights.pricePerNight)}
+          </span>
         </div>
         {invoice.cateringCharges.map((item, i) => (
           <div key={i} className="voucher-table-row">
@@ -101,7 +105,9 @@ export function InvoiceVoucher({
 
       <div className="voucher-final">
         <div>
-          <p className="voucher-label">{invoice.totalDue > 0 ? "SALDO PENDIENTE" : "TOTAL PAGADO"}</p>
+          <p className="voucher-label">
+            {invoice.totalDue > 0 ? "SALDO PENDIENTE" : "TOTAL PAGADO"}
+          </p>
           <p className="voucher-small">Monto de esta factura</p>
         </div>
         <p className="voucher-final-amount">{formatCurrency(invoice.totalDue)}</p>
@@ -128,5 +134,5 @@ export function InvoiceVoucher({
         <p className="voucher-small">Documento generado el {invoice.date}</p>
       </div>
     </div>
-  )
+  );
 }

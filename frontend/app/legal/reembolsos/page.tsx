@@ -1,10 +1,10 @@
-import { legalMetadata } from "@/lib/seo"
+import { legalMetadata } from "@/lib/seo";
 
 export const metadata = legalMetadata(
   "Cancelacion y reembolsos",
   "Politica de cancelacion de reservas y reembolsos aplicable a las estancias.",
   "/legal/reembolsos",
-)
+);
 
 export default function ReembolsosPage() {
   return (
@@ -85,5 +85,5 @@ export default function ReembolsosPage() {
         .
       </p>
     </article>
-  )
+  );
 }

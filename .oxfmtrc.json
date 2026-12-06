@@ -1,0 +1,26 @@
+{
+  "indentStyle": "tab",
+  "indentSize": 2,
+  "lineEnding": "lf",
+  "quoteStyle": "single",
+  "semi": true,
+  "jsxQuoteStyle": "double",
+  "bracketSpacing": true,
+  "arrowParens": "always",
+  "proseWrap": "preserve",
+  "trailingCommas": "all",
+  "rangeEnd": "inclusive",
+  "ignore": [
+    "node_modules/",
+    ".next/",
+    "out/",
+    "dist/",
+    "build/",
+    ".vercel/",
+    "pnpm-lock.yaml",
+    "*.d.ts",
+    "drizzle/",
+    ".agents/",
+    ".playwright-mcp/"
+  ]
+}

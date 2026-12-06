@@ -1,44 +1,68 @@
-"use client"
+"use client";
 
-import { useState, useEffect, useCallback } from "react"
-import { api } from "@/lib/api"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Loader2, RefreshCw } from "lucide-react"
+import { useState, useEffect, useCallback } from "react";
+import { api } from "@/lib/api";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Loader2, RefreshCw } from "lucide-react";
+
+interface TenantStat {
+  id: string;
+  name: string;
+  slug: string;
+  userCount: number;
+  roomCount: number;
+  reservationCount: number;
+  revenue: number;
+}
+
+interface SystemOverview {
+  totalTenants: number;
+  totalUsers: number;
+  totalRooms: number;
+  totalReservations: number;
+  totalSales: number;
+  totalRevenue: number;
+}
 
 export function SystemReportsView({ onNavigate }: { onNavigate: (view: string) => void }) {
-  const [overview, setOverview] = useState<any>(null)
-  const [tenantStats, setTenantStats] = useState<any[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [overview, setOverview] = useState<SystemOverview | null>(null);
+  const [tenantStats, setTenantStats] = useState<TenantStat[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const navigateTo = (view: string) => () => {
-    onNavigate(view)
-  }
+    onNavigate(view);
+  };
 
   const fetchData = useCallback(async () => {
-    setLoading(true)
-    setError(null)
+    setLoading(true);
+    setError(null);
     try {
       const [overviewData, tenantsData] = await Promise.all([
         api.auth.getSystemOverview?.(),
         api.auth.getTenantsWithStats?.(),
-      ])
-      if (overviewData) setOverview(overviewData)
-      const tenantList = Array.isArray(tenantsData) ? tenantsData : tenantsData?.tenants
-      if (Array.isArray(tenantList)) setTenantStats(tenantList)
-    } catch (err: any) {
-      setError(err?.message || "Error desconocido al cargar informes del sistema")
-      console.error("Error loading system reports:", err)
+      ]);
+      if (overviewData) setOverview(overviewData as SystemOverview);
+      const tenantList = Array.isArray(tenantsData)
+        ? tenantsData
+        : (tenantsData as { tenants?: unknown[] })?.tenants;
+      if (Array.isArray(tenantList)) setTenantStats(tenantList as TenantStat[]);
+    } catch (err: unknown) {
+      setError(
+        (err as { message?: string })?.message ||
+          "Error desconocido al cargar informes del sistema",
+      );
+      console.error("Error loading system reports:", err);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }, [])
+  }, []);
 
   useEffect(() => {
-    fetchData()
-  }, [fetchData])
+    fetchData();
+  }, [fetchData]);
 
   if (loading) {
     return (
@@ -46,7 +70,7 @@ export function SystemReportsView({ onNavigate }: { onNavigate: (view: string) =
         <Loader2 className="h-8 w-8 animate-spin" />
         <span className="ml-2">Cargando...</span>
       </div>
-    )
+    );
   }
 
   if (error) {
@@ -67,20 +91,26 @@ export function SystemReportsView({ onNavigate }: { onNavigate: (view: string) =
         </div>
         <div className="mt-4 text-xs text-muted-foreground max-w-md px-4">
           <ul className="list-disc list-inside mt-1 text-left">
-            <li>Verifique que el backend esté desplegado en Render con los cambios más recientes</li>
+            <li>
+              Verifique que el backend esté desplegado en Render con los cambios más recientes
+            </li>
             <li>Cierre sesión y vuelva a entrar para obtener un token con rol superadmin</li>
-            <li>Verifique que su usuario tenga el rol <code>superadmin</code> en la base de datos</li>
+            <li>
+              Verifique que su usuario tenga el rol <code>superadmin</code> en la base de datos
+            </li>
           </ul>
         </div>
       </div>
-    )
+    );
   }
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Informes del Sistema</h1>
-        <p className="text-muted-foreground">Vista general de todos los hoteles registrados en el sistema.</p>
+        <p className="text-muted-foreground">
+          Vista general de todos los hoteles registrados en el sistema.
+        </p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
@@ -159,5 +189,5 @@ export function SystemReportsView({ onNavigate }: { onNavigate: (view: string) =
         </div>
       )}
     </div>
-  )
+  );
 }

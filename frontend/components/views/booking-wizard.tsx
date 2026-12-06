@@ -1,9 +1,9 @@
-"use client"
+"use client";
 
-import { useState, useMemo } from "react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { useState, useMemo } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Dialog,
   DialogContent,
@@ -11,39 +11,39 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from "@/components/ui/dialog"
+} from "@/components/ui/dialog";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
-import { Separator } from "@/components/ui/separator"
-import { Checkbox } from "@/components/ui/checkbox"
-import { AlertTriangle, ChevronRight, UserCheck, AlertCircle } from "lucide-react"
-import Link from "next/link"
-import { api } from "@/lib/api"
-import type { Guest, Room } from "@/lib/types"
-import { formatCurrency, cashChange } from "@/lib/utils"
-import { applyDialPrefix } from "@/lib/countries"
-import { CountryCombobox } from "@/components/country-combobox"
-import { NumericInput } from "@/components/ui/numeric-input"
+} from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
+import { Checkbox } from "@/components/ui/checkbox";
+import { AlertTriangle, ChevronRight, UserCheck, AlertCircle } from "lucide-react";
+import Link from "next/link";
+import { api } from "@/lib/api";
+import type { Guest, Room } from "@/lib/types";
+import { formatCurrency, cashChange } from "@/lib/utils";
+import { applyDialPrefix } from "@/lib/countries";
+import { CountryCombobox } from "@/components/country-combobox";
+import { NumericInput } from "@/components/ui/numeric-input";
 
-const paymentMethods = ["efectivo", "tarjeta", "transferencia"] as const
+const paymentMethods = ["efectivo", "tarjeta", "transferencia"] as const;
 
 type GuestForm = {
-  name: string
-  document: string
-  country: string
-  phone: string
-  email: string
-}
+  name: string;
+  document: string;
+  country: string;
+  phone: string;
+  email: string;
+};
 
 function nightsBetween(checkIn: string, checkOut: string) {
-  const start = new Date(checkIn)
-  const end = new Date(checkOut)
-  return Math.max(0, Math.round((end.getTime() - start.getTime()) / 86400000))
+  const start = new Date(checkIn);
+  const end = new Date(checkOut);
+  return Math.max(0, Math.round((end.getTime() - start.getTime()) / 86400000));
 }
 
 export function BookingWizard({
@@ -54,142 +54,148 @@ export function BookingWizard({
   onComplete,
   onError,
 }: {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  rooms: Room[]
-  guests: Guest[]
-  onComplete: () => void
-  onError: (msg: string | null) => void
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  rooms: Room[];
+  guests: Guest[];
+  onComplete: () => void;
+  onError: (msg: string | null) => void;
 }) {
-  const [step, setStep] = useState(1)
-  const [guestForm, setGuestForm] = useState<GuestForm>({ name: "", document: "", country: "", phone: "", email: "" })
-  const [selectedRoomId, setSelectedRoomId] = useState("")
-  const [checkIn, setCheckIn] = useState("")
-  const [checkOut, setCheckOut] = useState("")
-  const [numGuests, setNumGuests] = useState("1")
-  const [paymentMethod, setPaymentMethod] = useState<(typeof paymentMethods)[number]>("efectivo")
-  const [cashReceived, setCashReceived] = useState("")
-  const [error, setError] = useState<string | null>(null)
-  const [submitting, setSubmitting] = useState(false)
-  const [acceptCancellationPolicy, setAcceptCancellationPolicy] = useState(false)
+  const [step, setStep] = useState(1);
+  const [guestForm, setGuestForm] = useState<GuestForm>({
+    name: "",
+    document: "",
+    country: "",
+    phone: "",
+    email: "",
+  });
+  const [selectedRoomId, setSelectedRoomId] = useState("");
+  const [checkIn, setCheckIn] = useState("");
+  const [checkOut, setCheckOut] = useState("");
+  const [numGuests, setNumGuests] = useState("1");
+  const [paymentMethod, setPaymentMethod] = useState<(typeof paymentMethods)[number]>("efectivo");
+  const [cashReceived, setCashReceived] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [acceptCancellationPolicy, setAcceptCancellationPolicy] = useState(false);
 
   const matchingGuest = useMemo(() => {
-    const doc = guestForm.document.trim().toLowerCase()
-    if (!doc) return undefined
-    return guests.find((g) => g.document.trim().toLowerCase() === doc)
-  }, [guests, guestForm.document])
+    const doc = guestForm.document.trim().toLowerCase();
+    if (!doc) return undefined;
+    return guests.find((g) => g.document.trim().toLowerCase() === doc);
+  }, [guests, guestForm.document]);
 
   const emailConflict = useMemo(() => {
-    const email = guestForm.email.trim().toLowerCase()
-    if (!email) return undefined
-    return guests.find((g) => g.email.trim().toLowerCase() === email && g.id !== matchingGuest?.id)
-  }, [guests, guestForm.email, matchingGuest])
+    const email = guestForm.email.trim().toLowerCase();
+    if (!email) return undefined;
+    return guests.find((g) => g.email.trim().toLowerCase() === email && g.id !== matchingGuest?.id);
+  }, [guests, guestForm.email, matchingGuest]);
 
   const phoneConflict = useMemo(() => {
-    const phone = guestForm.phone.trim()
-    if (!phone) return undefined
-    return guests.find((g) => g.phone.trim() === phone && g.id !== matchingGuest?.id)
-  }, [guests, guestForm.phone, matchingGuest])
+    const phone = guestForm.phone.trim();
+    if (!phone) return undefined;
+    return guests.find((g) => g.phone.trim() === phone && g.id !== matchingGuest?.id);
+  }, [guests, guestForm.phone, matchingGuest]);
 
-  const hasConflict = Boolean(emailConflict || phoneConflict)
+  const hasConflict = Boolean(emailConflict || phoneConflict);
 
-  const selectedRoom = rooms.find((r) => r.id === selectedRoomId)
-  const nights = nightsBetween(checkIn, checkOut)
-  const subtotal = selectedRoom ? selectedRoom.pricePerNight * nights : 0
-  const advance = Math.round(subtotal * 0.3)
-  const change = cashChange(advance, cashReceived)
-  const insufficientCash = change !== null && change < 0
+  const selectedRoom = rooms.find((r) => r.id === selectedRoomId);
+  const nights = nightsBetween(checkIn, checkOut);
+  const subtotal = selectedRoom ? selectedRoom.pricePerNight * nights : 0;
+  const advance = Math.round(subtotal * 0.3);
+  const change = cashChange(advance, cashReceived);
+  const insufficientCash = change !== null && change < 0;
 
   const availableRooms = useMemo(() => {
     return rooms
       .filter((r) => r.status === "libre")
       .filter((r) => r.maxCapacity >= (Number(numGuests) || 1))
-      .sort((a, b) => a.number.localeCompare(b.number))
-  }, [rooms, numGuests])
+      .sort((a, b) => a.number.localeCompare(b.number));
+  }, [rooms, numGuests]);
 
   function reset() {
-    setStep(1)
-    setGuestForm({ name: "", document: "", country: "", phone: "", email: "" })
-    setSelectedRoomId("")
-    setCheckIn("")
-    setCheckOut("")
-    setNumGuests("1")
-    setPaymentMethod("efectivo")
-    setCashReceived("")
-    setError(null)
-    setAcceptCancellationPolicy(false)
+    setStep(1);
+    setGuestForm({ name: "", document: "", country: "", phone: "", email: "" });
+    setSelectedRoomId("");
+    setCheckIn("");
+    setCheckOut("");
+    setNumGuests("1");
+    setPaymentMethod("efectivo");
+    setCashReceived("");
+    setError(null);
+    setAcceptCancellationPolicy(false);
   }
 
   function handleClose(open: boolean) {
     if (!open) {
-      reset()
-      onOpenChange(false)
+      reset();
+      onOpenChange(false);
     }
   }
 
   function nextStep() {
-    setError(null)
+    setError(null);
     if (step === 1) {
       if (!matchingGuest) {
         if (!guestForm.name.trim() || !guestForm.document.trim() || !guestForm.email.trim()) {
-          setError("Completa nombre, documento y email del huesped")
-          return
+          setError("Completa nombre, documento y email del huesped");
+          return;
         }
         if (guestForm.country && guestForm.country.length !== 2) {
-          setError("El pais debe ser codigo ISO de 2 letras (ej. ES)")
-          return
+          setError("El pais debe ser codigo ISO de 2 letras (ej. ES)");
+          return;
         }
       }
       if (hasConflict) {
-        setError("El email o telefono ya pertenece a otro huesped. Cambialo para continuar.")
-        return
+        setError("El email o telefono ya pertenece a otro huesped. Cambialo para continuar.");
+        return;
       }
-      setStep(2)
-      return
+      setStep(2);
+      return;
     }
     if (step === 2) {
       if (!selectedRoomId) {
-        setError("Selecciona una habitacion")
-        return
+        setError("Selecciona una habitacion");
+        return;
       }
       if (!availableRooms.some((r) => r.id === selectedRoomId)) {
-        setError("La habitacion seleccionada ya no esta disponible")
-        return
+        setError("La habitacion seleccionada ya no esta disponible");
+        return;
       }
       if (!checkIn || !checkOut) {
-        setError("Selecciona check-in y check-out")
-        return
+        setError("Selecciona check-in y check-out");
+        return;
       }
       if (nights <= 0) {
-        setError("El check-out debe ser posterior al check-in")
-        return
+        setError("El check-out debe ser posterior al check-in");
+        return;
       }
-      setStep(3)
+      setStep(3);
     }
   }
 
   async function confirm() {
-    setSubmitting(true)
-    setError(null)
+    setSubmitting(true);
+    setError(null);
     if (paymentMethod === "efectivo" && insufficientCash) {
-      setError("El efectivo recibido es menor que el anticipo a cobrar")
-      setSubmitting(false)
-      return
+      setError("El efectivo recibido es menor que el anticipo a cobrar");
+      setSubmitting(false);
+      return;
     }
     if (hasConflict) {
-      setError("El email o telefono ya pertenece a otro huesped. Cambialo para continuar.")
-      setSubmitting(false)
-      return
+      setError("El email o telefono ya pertenece a otro huesped. Cambialo para continuar.");
+      setSubmitting(false);
+      return;
     }
     if (!acceptCancellationPolicy) {
-      setError("Debes aceptar la politica de cancelacion para confirmar la reserva")
-      setSubmitting(false)
-      return
+      setError("Debes aceptar la politica de cancelacion para confirmar la reserva");
+      setSubmitting(false);
+      return;
     }
     try {
-      let guestId: string
+      let guestId: string;
       if (matchingGuest) {
-        guestId = matchingGuest.id
+        guestId = matchingGuest.id;
       } else {
         const created = await api.guests.create({
           name: guestForm.name.trim(),
@@ -197,8 +203,8 @@ export function BookingWizard({
           country: guestForm.country.trim(),
           email: guestForm.email.trim(),
           phone: guestForm.phone.trim(),
-        })
-        guestId = created.id
+        });
+        guestId = created.id;
       }
 
       await api.reservations.create({
@@ -210,15 +216,15 @@ export function BookingWizard({
         paymentMethod,
         advancePayment: advance,
         acceptCancellationPolicy,
-      })
+      });
 
-      onError(null)
-      handleClose(false)
-      onComplete()
+      onError(null);
+      handleClose(false);
+      onComplete();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al crear la reserva")
+      setError(err instanceof Error ? err.message : "Error al crear la reserva");
     } finally {
-      setSubmitting(false)
+      setSubmitting(false);
     }
   }
 
@@ -251,8 +257,8 @@ export function BookingWizard({
               <div className="flex items-start gap-2 rounded-md border border-primary/30 bg-primary/5 p-3 text-sm text-foreground">
                 <UserCheck className="size-4 text-primary mt-0.5 shrink-0" />
                 <span>
-                  El documento ya esta registrado a nombre de <strong>{matchingGuest.name}</strong>. Se usara ese
-                  huesped, no se creara uno nuevo.
+                  El documento ya esta registrado a nombre de <strong>{matchingGuest.name}</strong>.
+                  Se usara ese huesped, no se creara uno nuevo.
                 </span>
               </div>
             )}
@@ -348,7 +354,9 @@ export function BookingWizard({
             <Label>Habitaciones disponibles</Label>
             <div className="grid gap-2 max-h-[220px] overflow-y-auto">
               {availableRooms.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No hay habitaciones libres para esa capacidad.</p>
+                <p className="text-sm text-muted-foreground">
+                  No hay habitaciones libres para esa capacidad.
+                </p>
               ) : (
                 availableRooms.map((room) => (
                   <button
@@ -364,11 +372,15 @@ export function BookingWizard({
                   >
                     <div>
                       <span className="font-medium text-foreground">Hab. {room.number}</span>
-                      <span className="text-sm text-muted-foreground ml-2 capitalize">{room.type}</span>
+                      <span className="text-sm text-muted-foreground ml-2 capitalize">
+                        {room.type}
+                      </span>
                     </div>
                     <div className="flex items-center gap-3">
                       <span className="text-xs text-muted-foreground">Max: {room.maxCapacity}</span>
-                      <span className="font-semibold text-foreground">{formatCurrency(room.pricePerNight)}/noche</span>
+                      <span className="font-semibold text-foreground">
+                        {formatCurrency(room.pricePerNight)}/noche
+                      </span>
                       <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
                     </div>
                   </button>
@@ -384,7 +396,8 @@ export function BookingWizard({
             <div className="rounded-md border p-4 bg-muted/50">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm text-muted-foreground">
-                  Subtotal ({nights} noche{nights !== 1 ? "s" : ""} x {formatCurrency(selectedRoom?.pricePerNight ?? 0)})
+                  Subtotal ({nights} noche{nights !== 1 ? "s" : ""} x{" "}
+                  {formatCurrency(selectedRoom?.pricePerNight ?? 0)})
                 </span>
                 <span className="font-semibold text-foreground">{formatCurrency(subtotal)}</span>
               </div>
@@ -403,8 +416,8 @@ export function BookingWizard({
               <Select
                 value={paymentMethod}
                 onValueChange={(v) => {
-                  setPaymentMethod(v as (typeof paymentMethods)[number])
-                  if (v !== "efectivo") setCashReceived("")
+                  setPaymentMethod(v as (typeof paymentMethods)[number]);
+                  if (v !== "efectivo") setCashReceived("");
                 }}
               >
                 <SelectTrigger>
@@ -412,7 +425,9 @@ export function BookingWizard({
                 </SelectTrigger>
                 <SelectContent>
                   {paymentMethods.map((method) => (
-                    <SelectItem key={method} value={method}>{method}</SelectItem>
+                    <SelectItem key={method} value={method}>
+                      {method}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -450,7 +465,8 @@ export function BookingWizard({
               <div>
                 <p className="text-sm font-medium text-amber-800">Politica de cancelacion</p>
                 <p className="text-xs text-amber-700 mt-0.5">
-                  Cancelaciones con menos de 24 horas de antelacion no admiten reembolso del anticipo.
+                  Cancelaciones con menos de 24 horas de antelacion no admiten reembolso del
+                  anticipo.
                 </p>
                 <Link
                   href="/legal/reembolsos"
@@ -496,7 +512,13 @@ export function BookingWizard({
 
         <DialogFooter className="gap-2">
           {step > 1 && (
-            <Button variant="outline" onClick={() => { setError(null); setStep(step - 1) }}>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setError(null);
+                setStep(step - 1);
+              }}
+            >
               Atras
             </Button>
           )}
@@ -506,12 +528,15 @@ export function BookingWizard({
               <ChevronRight className="ml-1 size-4" aria-hidden="true" />
             </Button>
           ) : (
-            <Button onClick={confirm} disabled={submitting || !acceptCancellationPolicy || insufficientCash}>
+            <Button
+              onClick={confirm}
+              disabled={submitting || !acceptCancellationPolicy || insufficientCash}
+            >
               {submitting ? "Creando reserva..." : "Confirmar Reserva"}
             </Button>
           )}
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

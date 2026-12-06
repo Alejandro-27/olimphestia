@@ -87,6 +87,7 @@ Aplicar un criterio visual de nivel senior en cada componente y vista. El objeti
 ## Aplicación en el Proyecto
 
 Aplicar estos principios al refactorizar:
+
 - `frontend/components/views/` — Todas las vistas principales
 - `frontend/components/ui/` — Componentes personalizados
 - `frontend/app/globals.css` — Variables de tema si es necesario

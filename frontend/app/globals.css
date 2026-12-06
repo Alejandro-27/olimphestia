@@ -1,5 +1,5 @@
-@import 'tailwindcss';
-@import 'tw-animate-css';
+@import "tailwindcss";
+@import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -15,7 +15,7 @@
   --secondary: oklch(0.96 0.005 250);
   --secondary-foreground: oklch(0.33 0.1 260);
   --muted: oklch(0.955 0.005 250);
-  --muted-foreground: oklch(0.50 0.03 250);
+  --muted-foreground: oklch(0.5 0.03 250);
   --accent: oklch(0.94 0.01 250);
   --accent-foreground: oklch(0.33 0.1 260);
   --destructive: oklch(0.577 0.245 27.325);
@@ -27,7 +27,7 @@
   --chart-2: oklch(0.55 0.04 250);
   --chart-3: oklch(0.65 0.15 160);
   --chart-4: oklch(0.75 0.15 80);
-  --chart-5: oklch(0.60 0.2 30);
+  --chart-5: oklch(0.6 0.2 30);
   --radius: 0.5rem;
   --sidebar: oklch(0.22 0.06 255);
   --sidebar-foreground: oklch(0.92 0.01 250);
@@ -35,8 +35,8 @@
   --sidebar-primary-foreground: oklch(0.22 0.06 255);
   --sidebar-accent: oklch(0.28 0.06 255);
   --sidebar-accent-foreground: oklch(0.95 0 0);
-  --sidebar-border: oklch(0.30 0.05 255);
-  --sidebar-ring: oklch(0.50 0.08 260);
+  --sidebar-border: oklch(0.3 0.05 255);
+  --sidebar-ring: oklch(0.5 0.08 260);
 }
 
 .dark {
@@ -75,8 +75,8 @@
 }
 
 @theme inline {
-  --font-sans: 'Geist', 'Geist Fallback';
-  --font-mono: 'Geist Mono', 'Geist Mono Fallback';
+  --font-sans: "Geist", "Geist Fallback";
+  --font-mono: "Geist Mono", "Geist Mono Fallback";
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -129,7 +129,7 @@
 
 /* Invoice Voucher Print Styles */
 .voucher-print {
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   max-width: 420px;
   margin: 0 auto;
   padding: 0 16px 16px;

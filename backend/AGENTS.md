@@ -56,57 +56,66 @@ vitest.config.ts        ← Config de tests (NODE_ENV=test, BD hotel_manager_tes
 ## Convenciones de código
 
 ### Imports
+
 ```ts
 // SIEMPRE extensión .js (moduleResolution nodenext)
-import { db } from '../../db/index.js'
-import { rooms } from '../../db/schema.js'
-import { AppError } from '../../plugins/error-handler.js'
+import { db } from "../../db/index.js";
+import { rooms } from "../../db/schema.js";
+import { AppError } from "../../plugins/error-handler.js";
 ```
 
 ### Schemas zod (con fastify-type-provider-zod)
+
 ```ts
 // SIEMPRE importar de 'zod/v4' (NO de 'zod')
-import { z } from 'zod/v4'
+import { z } from "zod/v4";
 
 // Registrar en app.ts ANTES de las rutas:
-import { validatorCompiler, serializerCompiler } from 'fastify-type-provider-zod'
-app.setValidatorCompiler(validatorCompiler)
-app.setSerializerCompiler(serializerCompiler)
+import { validatorCompiler, serializerCompiler } from "fastify-type-provider-zod";
+app.setValidatorCompiler(validatorCompiler);
+app.setSerializerCompiler(serializerCompiler);
 ```
 
 ### Routes (con ZodTypeProvider)
+
 ```ts
-import type { ZodTypeProvider } from 'fastify-type-provider-zod'
+import type { ZodTypeProvider } from "fastify-type-provider-zod";
 
-const typedApp = app.withTypeProvider<ZodTypeProvider>()
+const typedApp = app.withTypeProvider<ZodTypeProvider>();
 
-typedApp.get('/api/rooms', {
-  preHandler: [app.authenticate],
-  schema: { querystring: listQuerySchema },
-}, async (req) => {
-  const { status, floor } = req.query  // ← tipado correcto gracias a zod/v4
-  return listRooms({ status, floor })
-})
+typedApp.get(
+  "/api/rooms",
+  {
+    preHandler: [app.authenticate],
+    schema: { querystring: listQuerySchema },
+  },
+  async (req) => {
+    const { status, floor } = req.query; // ← tipado correcto gracias a zod/v4
+    return listRooms({ status, floor });
+  },
+);
 
 // POST/PUT: schema.body / schema.params
 // GET con params: schema.params
 ```
 
 ### Transactions (PostgreSQL = async)
+
 ```ts
 // SIEMPRE async en transactions (pg driver es async)
 return db.transaction(async (tx) => {
-  const reservation = await tx.select().from(reservations).where(eq(reservations.id, id)).get()
+  const reservation = await tx.select().from(reservations).where(eq(reservations.id, id)).get();
   // ...
-  await tx.update(reservations).set({ status: 'checkin' }).where(eq(reservations.id, id))
+  await tx.update(reservations).set({ status: "checkin" }).where(eq(reservations.id, id));
   // ...
-})
+});
 
 // NO usar .get() → usar (await ...)[0]
 // NO usar .run() → pg retorna directamente
 ```
 
 ### Queries
+
 ```ts
 // Select single → (await query)[0]
 const room = (await db.select().from(rooms).where(eq(rooms.id, id)).limit(1))[0]
@@ -134,49 +143,49 @@ await db.delete(rooms).where(eq(rooms.id, id))
 
 ## Endpoints
 
-| Método | Endpoint | Auth | Descripción |
-|--------|----------|------|-------------|
-| GET | /health | No | Health check |
-| POST | /api/auth/register | No | Registro (bootstrap/ALLOW_REGISTRATION; primero = admin) |
-| POST | /api/auth/login | No | Login → cookies access + refresh y `{ user }` |
-| POST | /api/auth/refresh | No | Renueva access token vía cookie refresh (7d) |
-| POST | /api/auth/logout | No | Limpia cookies de sesión |
-| GET | /api/auth/me | Sí | Datos del usuario actual |
-| PATCH | /api/auth/profile | Sí | Actualiza name / hotelName |
-| POST | /api/auth/password | Sí | Cambia contraseña (valida la actual) |
-| GET | /api/rooms | Sí | Lista habitaciones (filtros: status, floor, type); sincroniza libre/ocupada con las reservas antes de listar |
-| POST | /api/rooms | Admin | Crear habitación |
-| GET | /api/rooms/:id | Sí | Detalle habitación |
-| PATCH | /api/rooms/:id | Admin | Actualizar habitación |
-| PATCH | /api/rooms/:id/status | Sí | Cambiar estado (libre/ocupada/mantenimiento/limpieza) |
-| GET | /api/guests | Sí | Lista huéspedes (filtro: q = búsqueda) |
-| POST | /api/guests | Sí | Crear huésped |
-| GET | /api/guests/:id | Sí | Detalle huésped |
-| PATCH | /api/guests/:id | Sí | Actualizar huésped |
-| GET | /api/reservations | Sí | Lista reservas (filtros: status, roomId, guestId) |
-| POST | /api/reservations | Sí | Crear reserva (verifica disponibilidad) |
-| GET | /api/reservations/:id | Sí | Detalle reserva |
-| PATCH | /api/reservations/:id/checkin | Sí | Check-in → room ocupada |
-| PATCH | /api/reservations/:id/checkout | Sí | Check-out → room libre + factura (crea o finaliza la factura en curso) |
-| PATCH | /api/reservations/:id/cancel | Sí | Cancelar reserva (borra la factura en curso si está pendiente) |
-| GET | /api/products | Sí | Lista productos (filtro: category, campo active) |
-| POST | /api/products | Admin | Crear producto (activo por defecto) |
-| PATCH | /api/products/:id | Admin | Editar producto (cualquier campo, incluido active) |
-| DELETE | /api/products/:id | Admin | Eliminar producto. 409 si tiene historial de ventas (desactivar en su lugar) |
-| PATCH | /api/products/:id/stock | Sí | Actualizar stock |
-| POST | /api/sales | Sí | Registrar venta (decrementa stock, transaction; cargo a habitación refleja el cargo en la factura al instante) |
-| GET | /api/sales | Sí | Lista ventas (filtro: date) |
-| GET | /api/invoices | Sí | Lista facturas (filtros: status, guestId) |
-| GET | /api/invoices/:id | Sí | Detalle factura |
-| POST | /api/invoices/:id/pay | Sí | Pagar factura (parcial o total) |
-| GET | /api/expenses | Sí | Lista gastos (desc por fecha) |
-| POST | /api/expenses | Admin | Crear gasto |
-| DELETE | /api/expenses/:id | Admin | Eliminar gasto |
-| GET | /api/settings | Sí | Datos legales/fiscales del negocio (fila `main`) |
-| PATCH | /api/settings | Admin | Actualiza datos legales/fiscales |
-| GET | /api/reports/dashboard | Sí | KPIs: occupancy, dailyRevenue, pendingCheckins/Checkouts |
-| GET | /api/reports/financial | Admin | Resumen financiero (query: months 1–24, default 6) |
-| GET | /api/reports/occupancy | Sí | Ocupación por tipo (filtro: month YYYY-MM) |
+| Método | Endpoint                       | Auth  | Descripción                                                                                                    |
+| ------ | ------------------------------ | ----- | -------------------------------------------------------------------------------------------------------------- |
+| GET    | /health                        | No    | Health check                                                                                                   |
+| POST   | /api/auth/register             | No    | Registro (bootstrap/ALLOW_REGISTRATION; primero = admin)                                                       |
+| POST   | /api/auth/login                | No    | Login → cookies access + refresh y `{ user }`                                                                  |
+| POST   | /api/auth/refresh              | No    | Renueva access token vía cookie refresh (7d)                                                                   |
+| POST   | /api/auth/logout               | No    | Limpia cookies de sesión                                                                                       |
+| GET    | /api/auth/me                   | Sí    | Datos del usuario actual                                                                                       |
+| PATCH  | /api/auth/profile              | Sí    | Actualiza name / hotelName                                                                                     |
+| POST   | /api/auth/password             | Sí    | Cambia contraseña (valida la actual)                                                                           |
+| GET    | /api/rooms                     | Sí    | Lista habitaciones (filtros: status, floor, type); sincroniza libre/ocupada con las reservas antes de listar   |
+| POST   | /api/rooms                     | Admin | Crear habitación                                                                                               |
+| GET    | /api/rooms/:id                 | Sí    | Detalle habitación                                                                                             |
+| PATCH  | /api/rooms/:id                 | Admin | Actualizar habitación                                                                                          |
+| PATCH  | /api/rooms/:id/status          | Sí    | Cambiar estado (libre/ocupada/mantenimiento/limpieza)                                                          |
+| GET    | /api/guests                    | Sí    | Lista huéspedes (filtro: q = búsqueda)                                                                         |
+| POST   | /api/guests                    | Sí    | Crear huésped                                                                                                  |
+| GET    | /api/guests/:id                | Sí    | Detalle huésped                                                                                                |
+| PATCH  | /api/guests/:id                | Sí    | Actualizar huésped                                                                                             |
+| GET    | /api/reservations              | Sí    | Lista reservas (filtros: status, roomId, guestId)                                                              |
+| POST   | /api/reservations              | Sí    | Crear reserva (verifica disponibilidad)                                                                        |
+| GET    | /api/reservations/:id          | Sí    | Detalle reserva                                                                                                |
+| PATCH  | /api/reservations/:id/checkin  | Sí    | Check-in → room ocupada                                                                                        |
+| PATCH  | /api/reservations/:id/checkout | Sí    | Check-out → room libre + factura (crea o finaliza la factura en curso)                                         |
+| PATCH  | /api/reservations/:id/cancel   | Sí    | Cancelar reserva (borra la factura en curso si está pendiente)                                                 |
+| GET    | /api/products                  | Sí    | Lista productos (filtro: category, campo active)                                                               |
+| POST   | /api/products                  | Admin | Crear producto (activo por defecto)                                                                            |
+| PATCH  | /api/products/:id              | Admin | Editar producto (cualquier campo, incluido active)                                                             |
+| DELETE | /api/products/:id              | Admin | Eliminar producto. 409 si tiene historial de ventas (desactivar en su lugar)                                   |
+| PATCH  | /api/products/:id/stock        | Sí    | Actualizar stock                                                                                               |
+| POST   | /api/sales                     | Sí    | Registrar venta (decrementa stock, transaction; cargo a habitación refleja el cargo en la factura al instante) |
+| GET    | /api/sales                     | Sí    | Lista ventas (filtro: date)                                                                                    |
+| GET    | /api/invoices                  | Sí    | Lista facturas (filtros: status, guestId)                                                                      |
+| GET    | /api/invoices/:id              | Sí    | Detalle factura                                                                                                |
+| POST   | /api/invoices/:id/pay          | Sí    | Pagar factura (parcial o total)                                                                                |
+| GET    | /api/expenses                  | Sí    | Lista gastos (desc por fecha)                                                                                  |
+| POST   | /api/expenses                  | Admin | Crear gasto                                                                                                    |
+| DELETE | /api/expenses/:id              | Admin | Eliminar gasto                                                                                                 |
+| GET    | /api/settings                  | Sí    | Datos legales/fiscales del negocio (fila `main`)                                                               |
+| PATCH  | /api/settings                  | Admin | Actualiza datos legales/fiscales                                                                               |
+| GET    | /api/reports/dashboard         | Sí    | KPIs: occupancy, dailyRevenue, pendingCheckins/Checkouts                                                       |
+| GET    | /api/reports/financial         | Admin | Resumen financiero (query: months 1–24, default 6)                                                             |
+| GET    | /api/reports/occupancy         | Sí    | Ocupación por tipo (filtro: month YYYY-MM)                                                                     |
 
 ## Database
 
@@ -208,8 +217,8 @@ services:
       POSTGRES_PASSWORD: hotel123
       POSTGRES_DB: hotel_manager
     command: [postgres, -c, shared_buffers=64MB, -c, max_connections=30, ...]
-    ports: ['127.0.0.1:5432:5432']   # solo localhost
-    mem_limit: 256m                   # tope de RAM
+    ports: ["127.0.0.1:5432:5432"] # solo localhost
+    mem_limit: 256m # tope de RAM
     cpus: 1.0
     volumes: [hotel-pg-data:/var/lib/postgresql/data]
 ```
@@ -219,6 +228,7 @@ Solo se levanta Postgres (`docker compose up -d db`). No hay otros servicios loc
 ## Bruno Collection
 
 Colección de 46 requests en `backend/bruno/` para testing de API:
+
 - Importar en Bruno → seleccionar entorno `dev` (baseUrl: localhost:3001)
 - Login automático: register/login scripts guardan `{{token}}`
 - Organizado por módulo: health/, auth/, rooms/, guests/, reservations/, pos/, billing/, settings/, reports/ (incluye gastos: list/create/delete)

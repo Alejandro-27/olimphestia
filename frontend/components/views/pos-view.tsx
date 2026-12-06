@@ -1,14 +1,14 @@
-"use client"
+"use client";
 
-import { useState, useCallback, useEffect, useMemo } from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Separator } from "@/components/ui/separator"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { useState, useCallback, useEffect, useMemo } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Dialog,
   DialogContent,
@@ -16,7 +16,7 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from "@/components/ui/dialog"
+} from "@/components/ui/dialog";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -25,7 +25,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
+} from "@/components/ui/alert-dialog";
 import {
   Table,
   TableBody,
@@ -33,14 +33,14 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table"
+} from "@/components/ui/table";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
+} from "@/components/ui/select";
 import {
   ShoppingCart,
   Plus,
@@ -65,19 +65,19 @@ import {
   ArrowUpDown,
   ArrowUp,
   ArrowDown,
-} from "lucide-react"
-import { toast } from "sonner"
-import { api } from "@/lib/api"
-import { useAuth } from "@/lib/auth-context"
-import type { Product, Reservation, Guest, Room, SaleItem } from "@/lib/types"
-import { formatCurrency, cashChange } from "@/lib/utils"
-import { NumericInput } from "@/components/ui/numeric-input"
-import { productFormSchema } from "@/lib/validations"
+} from "lucide-react";
+import { toast } from "sonner";
+import { api } from "@/lib/api";
+import { useAuth } from "@/lib/auth-context";
+import type { Product, Reservation, Guest, Room, SaleItem } from "@/lib/types";
+import { formatCurrency, cashChange } from "@/lib/utils";
+import { NumericInput } from "@/components/ui/numeric-input";
+import { productFormSchema } from "@/lib/validations";
 
-type ProductCategory = "desayunos" | "almuerzos" | "cenas" | "snacks" | "bebidas"
-type PaymentMethod = "efectivo" | "tarjeta" | "cargo_habitacion"
+type ProductCategory = "desayunos" | "almuerzos" | "cenas" | "snacks" | "bebidas";
+type PaymentMethod = "efectivo" | "tarjeta" | "cargo_habitacion";
 
-const categories: ProductCategory[] = ["desayunos", "almuerzos", "cenas", "snacks", "bebidas"]
+const categories: ProductCategory[] = ["desayunos", "almuerzos", "cenas", "snacks", "bebidas"];
 
 const categoryIcons: Record<ProductCategory, React.ReactNode> = {
   desayunos: <Coffee className="size-4" />,
@@ -85,57 +85,57 @@ const categoryIcons: Record<ProductCategory, React.ReactNode> = {
   cenas: <Moon className="size-4" />,
   snacks: <Cookie className="size-4" />,
   bebidas: <Wine className="size-4" />,
-}
+};
 
 interface CartItem {
-  product: Product
-  quantity: number
+  product: Product;
+  quantity: number;
 }
 
 export function PosView() {
-  const { user } = useAuth()
-  const [productsData, setProductsData] = useState<Product[]>([])
-  const [reservationsData, setReservationsData] = useState<Reservation[]>([])
-  const [guestsData, setGuestsData] = useState<Guest[]>([])
-  const [roomsData, setRoomsData] = useState<Room[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [actionError, setActionError] = useState<string | null>(null)
+  const { user } = useAuth();
+  const [productsData, setProductsData] = useState<Product[]>([]);
+  const [reservationsData, setReservationsData] = useState<Reservation[]>([]);
+  const [guestsData, setGuestsData] = useState<Guest[]>([]);
+  const [roomsData, setRoomsData] = useState<Room[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
-  const [cart, setCart] = useState<CartItem[]>([])
-  const [activeTab, setActiveTab] = useState("pos")
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod | "">("")
-  const [selectedRoom, setSelectedRoom] = useState("")
-  const [cashReceived, setCashReceived] = useState("")
-  const [charging, setCharging] = useState(false)
+  const [cart, setCart] = useState<CartItem[]>([]);
+  const [activeTab, setActiveTab] = useState("pos");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod | "">("");
+  const [selectedRoom, setSelectedRoom] = useState("");
+  const [cashReceived, setCashReceived] = useState("");
+  const [charging, setCharging] = useState(false);
 
   const fetchData = useCallback(async () => {
-    setLoading(true)
-    setError(null)
+    setLoading(true);
+    setError(null);
     try {
       const [p, r, g, rm] = await Promise.all([
         api.products.get(),
         api.reservations.get(),
         api.guests.get(),
         api.rooms.get(),
-      ])
-      setProductsData(p)
-      setReservationsData(r)
-      setGuestsData(g)
-      setRoomsData(rm)
+      ]);
+      setProductsData(p);
+      setReservationsData(r);
+      setGuestsData(g);
+      setRoomsData(rm);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al cargar el TPV")
+      setError(err instanceof Error ? err.message : "Error al cargar el TPV");
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }, [])
+  }, []);
 
   useEffect(() => {
-    fetchData()
-  }, [fetchData])
+    fetchData();
+  }, [fetchData]);
 
-  const guestById = useMemo(() => new Map(guestsData.map((g) => [g.id, g])), [guestsData])
-  const roomById = useMemo(() => new Map(roomsData.map((r) => [r.id, r])), [roomsData])
+  const guestById = useMemo(() => new Map(guestsData.map((g) => [g.id, g])), [guestsData]);
+  const roomById = useMemo(() => new Map(roomsData.map((r) => [r.id, r])), [roomsData]);
 
   const activeCheckins = useMemo(() => {
     return reservationsData
@@ -144,86 +144,84 @@ export function PosView() {
         reservation: r,
         guest: guestById.get(r.guestId),
         room: roomById.get(r.roomId),
-      }))
-  }, [reservationsData, guestById, roomById])
+      }));
+  }, [reservationsData, guestById, roomById]);
 
   const occupiedRooms = useMemo(
     () =>
       activeCheckins
         .flatMap((ci) => (ci.room && ci.guest ? [{ room: ci.room, guest: ci.guest }] : []))
         .sort((a, b) => a.room.number.localeCompare(b.room.number)),
-    [activeCheckins]
-  )
+    [activeCheckins],
+  );
 
   const cartTotal = useMemo(() => {
-    return cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0)
-  }, [cart])
+    return cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+  }, [cart]);
 
   function addToCart(product: Product) {
-    if (product.currentStock <= 0) return
+    if (product.currentStock <= 0) return;
     setCart((prev) => {
-      const existing = prev.find((i) => i.product.id === product.id)
+      const existing = prev.find((i) => i.product.id === product.id);
       if (existing) {
-        if (existing.quantity >= product.currentStock) return prev
+        if (existing.quantity >= product.currentStock) return prev;
         return prev.map((i) =>
-          i.product.id === product.id ? { ...i, quantity: i.quantity + 1 } : i
-        )
+          i.product.id === product.id ? { ...i, quantity: i.quantity + 1 } : i,
+        );
       }
-      return [...prev, { product, quantity: 1 }]
-    })
+      return [...prev, { product, quantity: 1 }];
+    });
   }
 
   function updateQuantity(productId: string, delta: number) {
     setCart((prev) =>
       prev
-        .map((i) =>
-          i.product.id === productId ? { ...i, quantity: i.quantity + delta } : i
-        )
-        .filter((i) => i.quantity > 0)
-    )
+        .map((i) => (i.product.id === productId ? { ...i, quantity: i.quantity + delta } : i))
+        .filter((i) => i.quantity > 0),
+    );
   }
 
   function removeFromCart(productId: string) {
-    setCart((prev) => prev.filter((i) => i.product.id !== productId))
+    setCart((prev) => prev.filter((i) => i.product.id !== productId));
   }
 
   function clearCart() {
-    setCart([])
-    setPaymentMethod("")
-    setSelectedRoom("")
-    setCashReceived("")
+    setCart([]);
+    setPaymentMethod("");
+    setSelectedRoom("");
+    setCashReceived("");
   }
 
   function handleProductDeleted(id: string) {
-    setCart((prev) => prev.filter((i) => i.product.id !== id))
+    setCart((prev) => prev.filter((i) => i.product.id !== id));
   }
 
   async function handleCharge() {
-    if (cart.length === 0) return
-    const change = cashChange(cartTotal, cashReceived)
+    if (cart.length === 0) return;
+    const change = cashChange(cartTotal, cashReceived);
     if (paymentMethod === "efectivo" && change !== null && change < 0) {
-      setActionError("El efectivo recibido es menor que el total a cobrar")
-      return
+      setActionError("El efectivo recibido es menor que el total a cobrar");
+      return;
     }
-    setCharging(true)
-    setActionError(null)
+    setCharging(true);
+    setActionError(null);
     try {
       const items: SaleItem[] = cart.map((i) => ({
         productId: i.product.id,
         quantity: i.quantity,
         unitPrice: i.product.price,
-      }))
+      }));
       await api.sales.create({
         items,
         paymentMethod: paymentMethod as PaymentMethod,
         roomId: paymentMethod === "cargo_habitacion" ? selectedRoom : undefined,
-      })
-      clearCart()
-      fetchData()
+      });
+      clearCart();
+      fetchData();
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : "Error al cobrar")
+      setActionError(err instanceof Error ? err.message : "Error al cobrar");
     } finally {
-      setCharging(false)
+      setCharging(false);
     }
   }
 
@@ -305,7 +303,7 @@ export function PosView() {
         </TabsContent>
       </Tabs>
     </div>
-  )
+  );
 }
 
 // ---------- Product Grid ----------
@@ -315,27 +313,29 @@ function ProductGrid({
   cart,
   onAdd,
 }: {
-  products: Product[]
-  cart: CartItem[]
-  onAdd: (product: Product) => void
+  products: Product[];
+  cart: CartItem[];
+  onAdd: (product: Product) => void;
 }) {
-  const activeProducts = products.filter((p) => p.active)
+  const activeProducts = products.filter((p) => p.active);
   return (
     <div className="flex flex-col gap-4">
       {categories.map((category) => {
-        const categoryProducts = activeProducts.filter((p) => p.category === category)
-        const categoryLabel = category.charAt(0).toUpperCase() + category.slice(1)
+        const categoryProducts = activeProducts.filter((p) => p.category === category);
+        const categoryLabel = category.charAt(0).toUpperCase() + category.slice(1);
         return (
           <div key={category}>
             <div className="flex items-center gap-2 mb-3">
               {categoryIcons[category]}
               <h3 className="text-sm font-semibold text-foreground">{categoryLabel}</h3>
-              <Badge variant="secondary" className="text-xs">{categoryProducts.length}</Badge>
+              <Badge variant="secondary" className="text-xs">
+                {categoryProducts.length}
+              </Badge>
             </div>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
               {categoryProducts.map((product) => {
-                const isLowStock = product.currentStock < product.minStock
-                const inCart = cart.find((i) => i.product.id === product.id)
+                const isLowStock = product.currentStock < product.minStock;
+                const inCart = cart.find((i) => i.product.id === product.id);
                 return (
                   <Card
                     key={product.id}
@@ -351,14 +351,16 @@ function ProductGrid({
                     onClick={() => onAdd(product)}
                     onKeyDown={(e) => {
                       if (product.currentStock > 0 && (e.key === "Enter" || e.key === " ")) {
-                        e.preventDefault()
-                        onAdd(product)
+                        e.preventDefault();
+                        onAdd(product);
                       }
                     }}
                   >
                     <CardContent className="p-3">
                       <div className="flex items-start justify-between mb-2">
-                        <h4 className="text-sm font-medium text-foreground leading-tight">{product.name}</h4>
+                        <h4 className="text-sm font-medium text-foreground leading-tight">
+                          {product.name}
+                        </h4>
                         {inCart && (
                           <Badge className="text-[10px] shrink-0 ml-1">{inCart.quantity}</Badge>
                         )}
@@ -378,22 +380,22 @@ function ProductGrid({
                       </p>
                     </CardContent>
                   </Card>
-                )
+                );
               })}
             </div>
           </div>
-        )
+        );
       })}
     </div>
-  )
+  );
 }
 
 // ---------- Cart Sidebar ----------
 
 type ChargeableRoom = {
-  room: Room
-  guest: Guest
-}
+  room: Room;
+  guest: Guest;
+};
 
 function CartSidebar({
   cart,
@@ -410,26 +412,26 @@ function CartSidebar({
   onRemove,
   onCharge,
 }: {
-  cart: CartItem[]
-  cartTotal: number
-  paymentMethod: PaymentMethod | ""
-  setPaymentMethod: (m: PaymentMethod | "") => void
-  selectedRoom: string
-  setSelectedRoom: (r: string) => void
-  occupiedRooms: ChargeableRoom[]
-  cashReceived: string
-  setCashReceived: (v: string) => void
-  charging: boolean
-  onUpdateQuantity: (productId: string, delta: number) => void
-  onRemove: (productId: string) => void
-  onCharge: () => void
+  cart: CartItem[];
+  cartTotal: number;
+  paymentMethod: PaymentMethod | "";
+  setPaymentMethod: (m: PaymentMethod | "") => void;
+  selectedRoom: string;
+  setSelectedRoom: (r: string) => void;
+  occupiedRooms: ChargeableRoom[];
+  cashReceived: string;
+  setCashReceived: (v: string) => void;
+  charging: boolean;
+  onUpdateQuantity: (productId: string, delta: number) => void;
+  onRemove: (productId: string) => void;
+  onCharge: () => void;
 }) {
-  const change = cashChange(cartTotal, cashReceived)
-  const insufficientCash = change !== null && change < 0
+  const change = cashChange(cartTotal, cashReceived);
+  const insufficientCash = change !== null && change < 0;
   const canCharge =
     !!paymentMethod &&
     (paymentMethod !== "cargo_habitacion" || !!selectedRoom) &&
-    !insufficientCash
+    !insufficientCash;
 
   return (
     <div className="lg:sticky lg:top-4 h-fit">
@@ -439,7 +441,9 @@ function CartSidebar({
             <ShoppingCart className="size-4" />
             Carrito
             {cart.length > 0 && (
-              <Badge variant="secondary" className="text-xs">{cart.length}</Badge>
+              <Badge variant="secondary" className="text-xs">
+                {cart.length}
+              </Badge>
             )}
           </CardTitle>
         </CardHeader>
@@ -453,7 +457,9 @@ function CartSidebar({
               {cart.map((item) => (
                 <div key={item.product.id} className="flex items-center gap-3">
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-foreground truncate">{item.product.name}</p>
+                    <p className="text-sm font-medium text-foreground truncate">
+                      {item.product.name}
+                    </p>
                     <p className="text-xs text-muted-foreground">
                       {formatCurrency(item.product.price)} x {item.quantity}
                     </p>
@@ -468,7 +474,9 @@ function CartSidebar({
                     >
                       <Minus className="size-3" aria-hidden="true" />
                     </Button>
-                    <span className="w-6 text-center text-sm font-medium text-foreground">{item.quantity}</span>
+                    <span className="w-6 text-center text-sm font-medium text-foreground">
+                      {item.quantity}
+                    </span>
                     <Button
                       variant="outline"
                       size="icon"
@@ -496,9 +504,7 @@ function CartSidebar({
 
               <div className="flex items-center justify-between">
                 <span className="text-sm font-medium text-foreground">Total</span>
-                <span className="text-xl font-bold text-primary">
-                  {formatCurrency(cartTotal)}
-                </span>
+                <span className="text-xl font-bold text-primary">{formatCurrency(cartTotal)}</span>
               </div>
 
               <Separator />
@@ -511,7 +517,10 @@ function CartSidebar({
                     variant={paymentMethod === "efectivo" ? "default" : "outline"}
                     size="sm"
                     className="flex-col h-auto py-2 gap-1"
-                    onClick={() => { setPaymentMethod("efectivo"); setSelectedRoom("") }}
+                    onClick={() => {
+                      setPaymentMethod("efectivo");
+                      setSelectedRoom("");
+                    }}
                   >
                     <Banknote className="size-4" />
                     <span className="text-[10px]">Efectivo</span>
@@ -520,7 +529,11 @@ function CartSidebar({
                     variant={paymentMethod === "tarjeta" ? "default" : "outline"}
                     size="sm"
                     className="flex-col h-auto py-2 gap-1"
-                    onClick={() => { setPaymentMethod("tarjeta"); setSelectedRoom(""); setCashReceived("") }}
+                    onClick={() => {
+                      setPaymentMethod("tarjeta");
+                      setSelectedRoom("");
+                      setCashReceived("");
+                    }}
                   >
                     <CreditCard className="size-4" />
                     <span className="text-[10px]">Tarjeta</span>
@@ -529,7 +542,10 @@ function CartSidebar({
                     variant={paymentMethod === "cargo_habitacion" ? "default" : "outline"}
                     size="sm"
                     className="flex-col h-auto py-2 gap-1"
-                    onClick={() => { setPaymentMethod("cargo_habitacion"); setCashReceived("") }}
+                    onClick={() => {
+                      setPaymentMethod("cargo_habitacion");
+                      setCashReceived("");
+                    }}
                   >
                     <BedDouble className="size-4" />
                     <span className="text-[10px]">Habitacion</span>
@@ -591,11 +607,7 @@ function CartSidebar({
                   </div>
                 )}
 
-                <Button
-                  className="w-full"
-                  disabled={!canCharge || charging}
-                  onClick={onCharge}
-                >
+                <Button className="w-full" disabled={!canCharge || charging} onClick={onCharge}>
                   {charging ? "Cobrando..." : `Cobrar ${formatCurrency(cartTotal)}`}
                 </Button>
               </div>
@@ -604,12 +616,12 @@ function CartSidebar({
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }
 
 // ---------- Inventory Table ----------
 
-type SortKey = "name" | "price" | "currentStock" | "minStock"
+type SortKey = "name" | "price" | "currentStock" | "minStock";
 
 function SortableHead({
   label,
@@ -619,14 +631,14 @@ function SortableHead({
   onSort,
   className,
 }: {
-  label: string
-  sortKey: SortKey
-  current: SortKey
-  dir: "asc" | "desc"
-  onSort: (key: SortKey) => void
-  className?: string
+  label: string;
+  sortKey: SortKey;
+  current: SortKey;
+  dir: "asc" | "desc";
+  onSort: (key: SortKey) => void;
+  className?: string;
 }) {
-  const activeSort = current === sortKey
+  const activeSort = current === sortKey;
   return (
     <TableHead className={className}>
       <button
@@ -636,13 +648,17 @@ function SortableHead({
       >
         {label}
         {activeSort ? (
-          dir === "asc" ? <ArrowUp className="size-3" /> : <ArrowDown className="size-3" />
+          dir === "asc" ? (
+            <ArrowUp className="size-3" />
+          ) : (
+            <ArrowDown className="size-3" />
+          )
         ) : (
           <ArrowUpDown className="size-3 opacity-40" />
         )}
       </button>
     </TableHead>
-  )
+  );
 }
 
 function InventoryTable({
@@ -652,119 +668,124 @@ function InventoryTable({
   onError,
   onProductDeleted,
 }: {
-  products: Product[]
-  isAdmin: boolean
-  onChanged: () => void
-  onError: (msg: string | null) => void
-  onProductDeleted?: (id: string) => void
+  products: Product[];
+  isAdmin: boolean;
+  onChanged: () => void;
+  onError: (msg: string | null) => void;
+  onProductDeleted?: (id: string) => void;
 }) {
   const [stockMap, setStockMap] = useState<Record<string, number>>(() =>
-    Object.fromEntries(products.map((p) => [p.id, p.currentStock]))
-  )
-  const [saving, setSaving] = useState<string | null>(null)
-  const [toggling, setToggling] = useState<string | null>(null)
-  const [query, setQuery] = useState("")
-  const [categoryFilter, setCategoryFilter] = useState<ProductCategory | "all">("all")
-  const [sortKey, setSortKey] = useState<SortKey>("name")
-  const [sortDir, setSortDir] = useState<"asc" | "desc">("asc")
-  const [dialog, setDialog] = useState<{ mode: "create" } | { mode: "edit"; product: Product } | null>(null)
-  const [deleting, setDeleting] = useState<Product | null>(null)
-  const [deletingLoading, setDeletingLoading] = useState(false)
-  const [deleteError, setDeleteError] = useState<string | null>(null)
+    Object.fromEntries(products.map((p) => [p.id, p.currentStock])),
+  );
+  const [saving, setSaving] = useState<string | null>(null);
+  const [toggling, setToggling] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState<ProductCategory | "all">("all");
+  const [sortKey, setSortKey] = useState<SortKey>("name");
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
+  const [dialog, setDialog] = useState<
+    { mode: "create" } | { mode: "edit"; product: Product } | null
+  >(null);
+  const [deleting, setDeleting] = useState<Product | null>(null);
+  const [deletingLoading, setDeletingLoading] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   useEffect(() => {
-    setStockMap(Object.fromEntries(products.map((p) => [p.id, p.currentStock])))
-  }, [products])
+    setStockMap(Object.fromEntries(products.map((p) => [p.id, p.currentStock])));
+  }, [products]);
 
   const visible = useMemo(() => {
-    const q = query.trim().toLowerCase()
+    const q = query.trim().toLowerCase();
     const rows = products.filter((p) => {
-      if (categoryFilter !== "all" && p.category !== categoryFilter) return false
-      if (!q) return true
-      const stock = stockMap[p.id] ?? p.currentStock
-      const estado = !p.active
-        ? "inactivo"
-        : stock < p.minStock
-          ? "stock bajo"
-          : "ok"
-      const haystack = [p.name, p.category, String(p.price), String(stock), String(p.minStock), estado]
+      if (categoryFilter !== "all" && p.category !== categoryFilter) return false;
+      if (!q) return true;
+      const stock = stockMap[p.id] ?? p.currentStock;
+      const estado = !p.active ? "inactivo" : stock < p.minStock ? "stock bajo" : "ok";
+      const haystack = [
+        p.name,
+        p.category,
+        String(p.price),
+        String(stock),
+        String(p.minStock),
+        estado,
+      ]
         .join(" ")
-        .toLowerCase()
-      return haystack.includes(q)
-    })
+        .toLowerCase();
+      return haystack.includes(q);
+    });
 
-    const dir = sortDir === "asc" ? 1 : -1
+    const dir = sortDir === "asc" ? 1 : -1;
     return rows.slice().sort((a, b) => {
       switch (sortKey) {
         case "name":
-          return a.name.localeCompare(b.name) * dir
+          return a.name.localeCompare(b.name) * dir;
         case "price":
-          return (a.price - b.price) * dir
+          return (a.price - b.price) * dir;
         case "currentStock":
-          return ((stockMap[a.id] ?? a.currentStock) - (stockMap[b.id] ?? b.currentStock)) * dir
+          return ((stockMap[a.id] ?? a.currentStock) - (stockMap[b.id] ?? b.currentStock)) * dir;
         case "minStock":
-          return (a.minStock - b.minStock) * dir
+          return (a.minStock - b.minStock) * dir;
         default:
-          return 0
+          return 0;
       }
-    })
-  }, [products, query, stockMap, sortKey, sortDir, categoryFilter])
+    });
+  }, [products, query, stockMap, sortKey, sortDir, categoryFilter]);
 
   function handleSort(key: SortKey) {
     if (sortKey === key) {
-      setSortDir((d) => (d === "asc" ? "desc" : "asc"))
+      setSortDir((d) => (d === "asc" ? "desc" : "asc"));
     } else {
-      setSortKey(key)
-      setSortDir("asc")
+      setSortKey(key);
+      setSortDir("asc");
     }
   }
 
   async function handleSave(id: string, value: number) {
-    setSaving(id)
-    onError(null)
+    setSaving(id);
+    onError(null);
     try {
-      await api.products.updateStock(id, value)
-      toast.success("Stock actualizado")
-      onChanged()
+      await api.products.updateStock(id, value);
+      toast.success("Stock actualizado");
+      onChanged();
     } catch (err) {
-      onError(err instanceof Error ? err.message : "Error al actualizar stock")
+      onError(err instanceof Error ? err.message : "Error al actualizar stock");
     } finally {
-      setSaving(null)
+      setSaving(null);
     }
   }
 
   async function handleDelete() {
-    if (!deleting) return
-    setDeletingLoading(true)
-    setDeleteError(null)
+    if (!deleting) return;
+    setDeletingLoading(true);
+    setDeleteError(null);
     try {
-      await api.products.remove(deleting.id)
-      toast.success("Producto eliminado")
-      setDeleting(null)
-      onChanged()
-      onProductDeleted?.(deleting.id)
+      await api.products.remove(deleting.id);
+      toast.success("Producto eliminado");
+      setDeleting(null);
+      onChanged();
+      onProductDeleted?.(deleting.id);
     } catch (err) {
-      setDeleteError(err instanceof Error ? err.message : "Error al eliminar el producto")
+      setDeleteError(err instanceof Error ? err.message : "Error al eliminar el producto");
     } finally {
-      setDeletingLoading(false)
+      setDeletingLoading(false);
     }
   }
 
   async function handleToggleActive(product: Product) {
-    setToggling(product.id)
-    onError(null)
+    setToggling(product.id);
+    onError(null);
     try {
-      const updated = await api.products.update(product.id, { active: !product.active })
-      toast.success(updated.active ? "Producto activado" : "Producto desactivado")
-      onChanged()
+      const updated = await api.products.update(product.id, { active: !product.active });
+      toast.success(updated.active ? "Producto activado" : "Producto desactivado");
+      onChanged();
     } catch (err) {
-      onError(err instanceof Error ? err.message : "Error al cambiar el estado del producto")
+      onError(err instanceof Error ? err.message : "Error al cambiar el estado del producto");
     } finally {
-      setToggling(null)
+      setToggling(null);
     }
   }
 
-  const colSpan = isAdmin ? 7 : 6
+  const colSpan = isAdmin ? 7 : 6;
 
   return (
     <>
@@ -773,7 +794,9 @@ function InventoryTable({
           <CardTitle className="flex items-center gap-2 text-foreground">
             <Package className="size-4" />
             Inventario de Productos
-            <Badge variant="secondary" className="text-xs">{visible.length}</Badge>
+            <Badge variant="secondary" className="text-xs">
+              {visible.length}
+            </Badge>
           </CardTitle>
           <div className="flex items-center gap-3">
             <div className="relative w-full max-w-xs">
@@ -795,7 +818,9 @@ function InventoryTable({
               <SelectContent>
                 <SelectItem value="all">Todas</SelectItem>
                 {categories.map((c) => (
-                  <SelectItem key={c} value={c}>{c.charAt(0).toUpperCase() + c.slice(1)}</SelectItem>
+                  <SelectItem key={c} value={c}>
+                    {c.charAt(0).toUpperCase() + c.slice(1)}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -812,11 +837,35 @@ function InventoryTable({
             <Table>
               <TableHeader>
                 <TableRow>
-                  <SortableHead label="Producto" sortKey="name" current={sortKey} dir={sortDir} onSort={handleSort} />
+                  <SortableHead
+                    label="Producto"
+                    sortKey="name"
+                    current={sortKey}
+                    dir={sortDir}
+                    onSort={handleSort}
+                  />
                   <TableHead>Categoria</TableHead>
-                  <SortableHead label="Precio" sortKey="price" current={sortKey} dir={sortDir} onSort={handleSort} />
-                  <SortableHead label="Stock Actual" sortKey="currentStock" current={sortKey} dir={sortDir} onSort={handleSort} />
-                  <SortableHead label="Stock Minimo" sortKey="minStock" current={sortKey} dir={sortDir} onSort={handleSort} />
+                  <SortableHead
+                    label="Precio"
+                    sortKey="price"
+                    current={sortKey}
+                    dir={sortDir}
+                    onSort={handleSort}
+                  />
+                  <SortableHead
+                    label="Stock Actual"
+                    sortKey="currentStock"
+                    current={sortKey}
+                    dir={sortDir}
+                    onSort={handleSort}
+                  />
+                  <SortableHead
+                    label="Stock Minimo"
+                    sortKey="minStock"
+                    current={sortKey}
+                    dir={sortDir}
+                    onSort={handleSort}
+                  />
                   <TableHead>Estado</TableHead>
                   {isAdmin && <TableHead>Acciones</TableHead>}
                 </TableRow>
@@ -832,19 +881,27 @@ function InventoryTable({
                   </TableRow>
                 ) : (
                   visible.map((product) => {
-                    const stockVal = stockMap[product.id] ?? product.currentStock
-                    const stockInvalid = Number.isNaN(stockVal) || !Number.isInteger(stockVal) || stockVal < 0
-                    const stockDirty = stockVal !== product.currentStock
-                    const isLow = !stockInvalid && stockVal < product.minStock
+                    const stockVal = stockMap[product.id] ?? product.currentStock;
+                    const stockInvalid =
+                      Number.isNaN(stockVal) || !Number.isInteger(stockVal) || stockVal < 0;
+                    const stockDirty = stockVal !== product.currentStock;
+                    const isLow = !stockInvalid && stockVal < product.minStock;
                     return (
-                      <TableRow key={product.id} className={!product.active ? "opacity-60" : undefined}>
-                        <TableCell className="font-medium text-foreground">{product.name}</TableCell>
+                      <TableRow
+                        key={product.id}
+                        className={!product.active ? "opacity-60" : undefined}
+                      >
+                        <TableCell className="font-medium text-foreground">
+                          {product.name}
+                        </TableCell>
                         <TableCell>
                           <Badge variant="outline" className="capitalize text-xs">
                             {product.category}
                           </Badge>
                         </TableCell>
-                        <TableCell className="text-muted-foreground">{formatCurrency(product.price)}</TableCell>
+                        <TableCell className="text-muted-foreground">
+                          {formatCurrency(product.price)}
+                        </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-2">
                             <NumericInput
@@ -852,8 +909,8 @@ function InventoryTable({
                               min="0"
                               value={Number.isNaN(stockVal) ? "" : String(stockVal)}
                               onValueChange={(raw) => {
-                                const n = raw === "" ? Number.NaN : Number(raw)
-                                setStockMap((prev) => ({ ...prev, [product.id]: n }))
+                                const n = raw === "" ? Number.NaN : Number(raw);
+                                setStockMap((prev) => ({ ...prev, [product.id]: n }));
                               }}
                               className={`w-20 h-8 text-sm ${stockInvalid ? "border-destructive focus-visible:ring-destructive" : ""}`}
                               aria-invalid={stockInvalid}
@@ -866,9 +923,24 @@ function InventoryTable({
                               onClick={() => handleSave(product.id, stockVal)}
                             >
                               {saving === product.id ? (
-                                <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
-                                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                                <svg
+                                  className="animate-spin h-4 w-4"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                >
+                                  <circle
+                                    className="opacity-25"
+                                    cx="12"
+                                    cy="12"
+                                    r="10"
+                                    stroke="currentColor"
+                                    strokeWidth="4"
+                                  />
+                                  <path
+                                    className="opacity-75"
+                                    fill="currentColor"
+                                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                                  />
                                 </svg>
                               ) : (
                                 <Check className="size-4" />
@@ -880,11 +952,17 @@ function InventoryTable({
                         <TableCell className="text-muted-foreground">{product.minStock}</TableCell>
                         <TableCell>
                           {!product.active ? (
-                            <Badge variant="outline" className="text-xs text-muted-foreground">Inactivo</Badge>
+                            <Badge variant="outline" className="text-xs text-muted-foreground">
+                              Inactivo
+                            </Badge>
                           ) : isLow ? (
-                            <Badge variant="destructive" className="text-xs">Stock bajo</Badge>
+                            <Badge variant="destructive" className="text-xs">
+                              Stock bajo
+                            </Badge>
                           ) : (
-                            <Badge variant="secondary" className="text-xs">OK</Badge>
+                            <Badge variant="secondary" className="text-xs">
+                              OK
+                            </Badge>
                           )}
                         </TableCell>
                         {isAdmin && (
@@ -899,16 +977,33 @@ function InventoryTable({
                                 title={product.active ? "Desactivar producto" : "Activar producto"}
                               >
                                 {toggling === product.id ? (
-                                  <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
-                                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                                  <svg
+                                    className="animate-spin h-4 w-4"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                  >
+                                    <circle
+                                      className="opacity-25"
+                                      cx="12"
+                                      cy="12"
+                                      r="10"
+                                      stroke="currentColor"
+                                      strokeWidth="4"
+                                    />
+                                    <path
+                                      className="opacity-75"
+                                      fill="currentColor"
+                                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                                    />
                                   </svg>
                                 ) : product.active ? (
                                   <PowerOff className="size-4" />
                                 ) : (
                                   <Power className="size-4 text-primary" />
                                 )}
-                                <span className="sr-only">{product.active ? "Desactivar" : "Activar"}</span>
+                                <span className="sr-only">
+                                  {product.active ? "Desactivar" : "Activar"}
+                                </span>
                               </Button>
                               <Button
                                 variant="ghost"
@@ -924,8 +1019,8 @@ function InventoryTable({
                                 size="icon"
                                 className="size-8 text-destructive hover:text-destructive"
                                 onClick={() => {
-                                  setDeleteError(null)
-                                  setDeleting(product)
+                                  setDeleteError(null);
+                                  setDeleting(product);
                                 }}
                               >
                                 <Trash2 className="size-4" aria-hidden="true" />
@@ -935,7 +1030,7 @@ function InventoryTable({
                           </TableCell>
                         )}
                       </TableRow>
-                    )
+                    );
                   })
                 )}
               </TableBody>
@@ -948,20 +1043,25 @@ function InventoryTable({
         mode={dialog?.mode === "edit" ? "edit" : "create"}
         product={dialog?.mode === "edit" ? dialog.product : null}
         open={dialog !== null}
-        onOpenChange={(open) => { if (!open) setDialog(null) }}
+        onOpenChange={(open) => {
+          if (!open) setDialog(null);
+        }}
         onSaved={onChanged}
       />
 
       <AlertDialog
         open={deleting !== null}
-        onOpenChange={(open) => { if (!open && !deletingLoading) setDeleting(null) }}
+        onOpenChange={(open) => {
+          if (!open && !deletingLoading) setDeleting(null);
+        }}
       >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle className="text-foreground">Eliminar producto</AlertDialogTitle>
             <AlertDialogDescription>
-              ¿Seguro que quieres eliminar "{deleting?.name}" del inventario? Esta accion no se puede deshacer.
-              Si el producto tiene historial de ventas, tendras que desactivarlo en su lugar.
+              ¿Seguro que quieres eliminar "{deleting?.name}" del inventario? Esta accion no se
+              puede deshacer. Si el producto tiene historial de ventas, tendras que desactivarlo en
+              su lugar.
             </AlertDialogDescription>
           </AlertDialogHeader>
           {deleteError && (
@@ -972,18 +1072,14 @@ function InventoryTable({
           )}
           <AlertDialogFooter>
             <AlertDialogCancel disabled={deletingLoading}>Cancelar</AlertDialogCancel>
-            <Button
-              variant="destructive"
-              onClick={handleDelete}
-              disabled={deletingLoading}
-            >
+            <Button variant="destructive" onClick={handleDelete} disabled={deletingLoading}>
               {deletingLoading ? "Eliminando..." : "Eliminar"}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
     </>
-  )
+  );
 }
 
 // ---------- Product Form Dialog ----------
@@ -995,11 +1091,11 @@ function ProductFormDialog({
   onOpenChange,
   onSaved,
 }: {
-  mode: "create" | "edit"
-  product: Product | null
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  onSaved: () => void
+  mode: "create" | "edit";
+  product: Product | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSaved: () => void;
 }) {
   const [form, setForm] = useState({
     name: "",
@@ -1007,13 +1103,13 @@ function ProductFormDialog({
     price: "",
     currentStock: "0",
     minStock: "0",
-  })
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  });
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!open) return
-    setError(null)
+    if (!open) return;
+    setError(null);
     if (mode === "edit" && product) {
       setForm({
         name: product.name,
@@ -1021,24 +1117,24 @@ function ProductFormDialog({
         price: String(product.price),
         currentStock: String(product.currentStock),
         minStock: String(product.minStock),
-      })
+      });
     } else {
-      setForm({ name: "", category: "desayunos", price: "", currentStock: "0", minStock: "0" })
+      setForm({ name: "", category: "desayunos", price: "", currentStock: "0", minStock: "0" });
     }
-  }, [open, mode, product])
+  }, [open, mode, product]);
 
-  const isEdit = mode === "edit"
+  const isEdit = mode === "edit";
 
   async function handleSubmit() {
-    const parsed = productFormSchema.safeParse(form)
+    const parsed = productFormSchema.safeParse(form);
     if (!parsed.success) {
-      const first = parsed.error.issues[0]?.message
-      setError(first ? first : "Revisa los campos del formulario")
-      return
+      const first = parsed.error.issues[0]?.message;
+      setError(first ? first : "Revisa los campos del formulario");
+      return;
     }
-    const data = parsed.data
-    setSaving(true)
-    setError(null)
+    const data = parsed.data;
+    setSaving(true);
+    setError(null);
     try {
       const body = {
         name: data.name,
@@ -1046,20 +1142,20 @@ function ProductFormDialog({
         price: Number(data.price),
         currentStock: Number(data.currentStock),
         minStock: Number(data.minStock),
-      }
+      };
       if (isEdit && product) {
-        await api.products.update(product.id, body)
-        toast.success("Producto actualizado")
+        await api.products.update(product.id, body);
+        toast.success("Producto actualizado");
       } else {
-        await api.products.create(body)
-        toast.success("Producto creado")
+        await api.products.create(body);
+        toast.success("Producto creado");
       }
-      onSaved()
-      onOpenChange(false)
+      onSaved();
+      onOpenChange(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al guardar el producto")
+      setError(err instanceof Error ? err.message : "Error al guardar el producto");
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
   }
 
@@ -1067,9 +1163,13 @@ function ProductFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-foreground">{isEdit ? "Editar Producto" : "Nuevo Producto"}</DialogTitle>
+          <DialogTitle className="text-foreground">
+            {isEdit ? "Editar Producto" : "Nuevo Producto"}
+          </DialogTitle>
           <DialogDescription>
-            {isEdit ? `Actualiza los datos de ${product?.name}` : "Añade un producto al inventario de catering"}
+            {isEdit
+              ? `Actualiza los datos de ${product?.name}`
+              : "Añade un producto al inventario de catering"}
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-2">
@@ -1094,7 +1194,9 @@ function ProductFormDialog({
                 </SelectTrigger>
                 <SelectContent>
                   {categories.map((c) => (
-                    <SelectItem key={c} value={c}>{c.charAt(0).toUpperCase() + c.slice(1)}</SelectItem>
+                    <SelectItem key={c} value={c}>
+                      {c.charAt(0).toUpperCase() + c.slice(1)}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -1141,12 +1243,20 @@ function ProductFormDialog({
           )}
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
+            Cancelar
+          </Button>
           <Button onClick={handleSubmit} disabled={saving}>
-            {saving ? (isEdit ? "Guardando..." : "Creando...") : isEdit ? "Guardar cambios" : "Crear producto"}
+            {saving
+              ? isEdit
+                ? "Guardando..."
+                : "Creando..."
+              : isEdit
+                ? "Guardar cambios"
+                : "Crear producto"}
           </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

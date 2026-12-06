@@ -9,27 +9,24 @@
 
 /* Tarjetas de crédito y débito */
 export const CO_PAYMENT_METHODS_CARDS = [
-  { id: 'visa' },
-  { id: 'master' },
-  { id: 'amex' },
-  { id: 'diners' },
-] as const
+  { id: "visa" },
+  { id: "master" },
+  { id: "amex" },
+  { id: "diners" },
+] as const;
 
 /* Débito bancario online (PSE) */
-export const CO_PAYMENT_METHOD_PSE = { id: 'pse' } as const
+export const CO_PAYMENT_METHOD_PSE = { id: "pse" } as const;
 
 /* Billeteras digitales */
-export const CO_PAYMENT_METHODS_DIGITAL_WALLETS = [
-  { id: 'nequi' },
-  { id: 'daviplata' },
-] as const
+export const CO_PAYMENT_METHODS_DIGITAL_WALLETS = [{ id: "nequi" }, { id: "daviplata" }] as const;
 
 /* Efectivo en puntos de venta */
 export const CO_PAYMENT_METHODS_CASH = [
-  { id: 'efecty' },
-  { id: 'baloto' },
-  { id: 'supergiros' },
-] as const
+  { id: "efecty" },
+  { id: "baloto" },
+  { id: "supergiros" },
+] as const;
 
 /** Todos los métodos de pago colombianos soportados por esta integración. */
 export const CO_PAYMENT_METHODS = [
@@ -37,18 +34,18 @@ export const CO_PAYMENT_METHODS = [
   CO_PAYMENT_METHOD_PSE,
   ...CO_PAYMENT_METHODS_DIGITAL_WALLETS,
   ...CO_PAYMENT_METHODS_CASH,
-] as const
+] as const;
 
-export type PaymentMethodId = (typeof CO_PAYMENT_METHODS)[number]['id']
+export type PaymentMethodId = (typeof CO_PAYMENT_METHODS)[number]["id"];
 
 /**
  * Tipos de pago que NO se ofrecen en este PMS (efectivo en efectivo, etc.).
  * Se excluyen para no mostrar métodos irrelevantes para facturas de hotel.
  */
 export const CO_EXCLUDED_PAYMENT_TYPES = [
-  { id: 'atm' },
-  { id: 'debit_card' }, // se manejan por method id directo si aplica
-] as const
+  { id: "atm" },
+  { id: "debit_card" }, // se manejan por method id directo si aplica
+] as const;
 
 /** Cuotas máximas por defecto (Mercado Crédito y tarjetas). */
-export const CO_DEFAULT_INSTALLMENTS = 6
+export const CO_DEFAULT_INSTALLMENTS = 6;

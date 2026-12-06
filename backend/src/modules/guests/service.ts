@@ -1,33 +1,37 @@
-import { randomUUID } from 'node:crypto'
-import { and, asc, eq, ne, or, sql } from 'drizzle-orm'
-import { db } from '../../db/index.js'
-import { guests } from '../../db/schema.js'
-import { AppError } from '../../plugins/error-handler.js'
-import type { CreateGuestInput, UpdateGuestInput } from './schemas.js'
-import { CACHE_TTL, cached } from '../../lib/cache.js'
+import { randomUUID } from "node:crypto";
+import { and, asc, eq, ne, or, sql } from "drizzle-orm";
+import { db } from "../../db/index.js";
+import { guests } from "../../db/schema.js";
+import { AppError } from "../../plugins/error-handler.js";
+import type { CreateGuestInput, UpdateGuestInput } from "./schemas.js";
+import { CACHE_TTL, cached } from "../../lib/cache.js";
 
 async function loadGuests(tenantId: string, search?: string) {
-  const conditions = [eq(guests.tenantId, tenantId)]
+  const conditions = [eq(guests.tenantId, tenantId)];
   if (search) {
-    const escaped = search.replace(/[\\%_]/g, (ch) => `\\${ch}`)
-    const pattern = `%${escaped}%`
+    const escaped = search.replace(/[\\%_]/g, (ch) => `\\${ch}`);
+    const pattern = `%${escaped}%`;
     conditions.push(
-      sql`${guests.name} LIKE ${pattern} OR ${guests.document} LIKE ${pattern} OR ${guests.email} LIKE ${pattern} OR ${guests.phone} LIKE ${pattern}`
-    )
+      sql`${guests.name} LIKE ${pattern} OR ${guests.document} LIKE ${pattern} OR ${guests.email} LIKE ${pattern} OR ${guests.phone} LIKE ${pattern}`,
+    );
   }
-  return db.select()
+  return db
+    .select()
     .from(guests)
     .where(and(...conditions))
-    .orderBy(asc(guests.name))
+    .orderBy(asc(guests.name));
 }
 
 export async function getGuestById(tenantId: string, id: string) {
-  const guest = (await db.select().from(guests).where(and(
-    eq(guests.id, id),
-    eq(guests.tenantId, tenantId),
-  )).limit(1))[0]
-  if (!guest) throw new AppError(404, 'Huésped no encontrado')
-  return guest
+  const guest = (
+    await db
+      .select()
+      .from(guests)
+      .where(and(eq(guests.id, id), eq(guests.tenantId, tenantId)))
+      .limit(1)
+  )[0];
+  if (!guest) throw new AppError(404, "Huésped no encontrado");
+  return guest;
 }
 
 async function assertUniqueGuest(
@@ -36,51 +40,62 @@ async function assertUniqueGuest(
   excludeId?: string,
 ) {
   const checks = [
-    { field: 'document' as const, label: 'documento', value: input.document },
-    { field: 'email' as const, label: 'email', value: input.email },
-    { field: 'phone' as const, label: 'telefono', value: input.phone },
-  ].filter((check) => check.value?.trim())
+    { field: "document" as const, label: "documento", value: input.document },
+    { field: "email" as const, label: "email", value: input.email },
+    { field: "phone" as const, label: "telefono", value: input.phone },
+  ].filter((check) => check.value?.trim());
 
-  if (checks.length === 0) return
+  if (checks.length === 0) return;
 
-  const conditions = [eq(guests.tenantId, tenantId), or(...checks.map((check) => eq(guests[check.field], check.value!)))!]
-  if (excludeId) conditions.push(ne(guests.id, excludeId))
+  const conditions = [
+    eq(guests.tenantId, tenantId),
+    or(...checks.map((check) => eq(guests[check.field], check.value!)))!,
+  ];
+  if (excludeId) conditions.push(ne(guests.id, excludeId));
 
-  const existing = (await db.select().from(guests).where(and(...conditions)).limit(1))[0]
-  if (!existing) return
+  const existing = (
+    await db
+      .select()
+      .from(guests)
+      .where(and(...conditions))
+      .limit(1)
+  )[0];
+  if (!existing) return;
 
-  const match = checks.find((check) => existing[check.field] === check.value)
-  if (match) throw new AppError(409, `Ya existe un huésped con el ${match.label} ${match.value}`)
+  const match = checks.find((check) => existing[check.field] === check.value);
+  if (match) throw new AppError(409, `Ya existe un huésped con el ${match.label} ${match.value}`);
 }
 
 export async function createGuest(tenantId: string, input: CreateGuestInput) {
-  await assertUniqueGuest(tenantId, input)
+  await assertUniqueGuest(tenantId, input);
 
-  const id = randomUUID()
+  const id = randomUUID();
   await db.insert(guests).values({
     id,
     tenantId,
     name: input.name,
     document: input.document,
-    country: input.country ?? '',
-    email: input.email ?? '',
-    phone: input.phone ?? '',
+    country: input.country ?? "",
+    email: input.email ?? "",
+    phone: input.phone ?? "",
     createdAt: new Date().toISOString(),
-  })
-  return getGuestById(tenantId, id)
+  });
+  return getGuestById(tenantId, id);
 }
 
 export async function updateGuest(tenantId: string, id: string, input: UpdateGuestInput) {
-  await getGuestById(tenantId, id)
-  await assertUniqueGuest(tenantId, input, id)
+  await getGuestById(tenantId, id);
+  await assertUniqueGuest(tenantId, input, id);
 
-  await db.update(guests).set(input).where(and(
-    eq(guests.id, id),
-    eq(guests.tenantId, tenantId),
-  ))
-  return getGuestById(tenantId, id)
+  await db
+    .update(guests)
+    .set(input)
+    .where(and(eq(guests.id, id), eq(guests.tenantId, tenantId)));
+  return getGuestById(tenantId, id);
 }
 
 export function listGuests(tenantId: string, search?: string) {
-  return cached(`guests:${tenantId}:${search ?? ''}`, CACHE_TTL.list, () => loadGuests(tenantId, search))
+  return cached(`guests:${tenantId}:${search ?? ""}`, CACHE_TTL.list, () =>
+    loadGuests(tenantId, search),
+  );
 }

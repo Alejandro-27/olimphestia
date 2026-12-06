@@ -1,14 +1,14 @@
 /* global process */
 /** @type {import('next').NextConfig} */
-const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001'
+const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 
 const securityHeaders = [
-  { key: 'X-Content-Type-Options', value: 'nosniff' },
-  { key: 'X-Frame-Options', value: 'DENY' },
-  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
-  { key: 'Strict-Transport-Security', value: 'max-age=15552000; includeSubDomains' },
-]
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  { key: "Strict-Transport-Security", value: "max-age=15552000; includeSubDomains" },
+];
 
 const contentSecurityPolicy = [
   "default-src 'self'",
@@ -21,27 +21,27 @@ const contentSecurityPolicy = [
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
-].join('; ')
+].join("; ");
 
 const nextConfig = {
   poweredByHeader: false,
-  output: 'export',
+  output: "export",
   images: {
     unoptimized: true,
   },
   devIndicators: false,
   async headers() {
-    const headers = [...securityHeaders]
-    if (process.env.NODE_ENV === 'production') {
-      headers.push({ key: 'Content-Security-Policy', value: contentSecurityPolicy })
+    const headers = [...securityHeaders];
+    if (process.env.NODE_ENV === "production") {
+      headers.push({ key: "Content-Security-Policy", value: contentSecurityPolicy });
     }
     return [
       {
-        source: '/(.*)',
+        source: "/(.*)",
         headers,
       },
-    ]
+    ];
   },
-}
+};
 
-export default nextConfig
+export default nextConfig;

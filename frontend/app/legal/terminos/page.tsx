@@ -1,19 +1,21 @@
-import { legalMetadata } from "@/lib/seo"
+import { legalMetadata } from "@/lib/seo";
 
 export const metadata = legalMetadata(
   "Terminos y condiciones",
   "Condiciones de uso del sistema HotelManager PMS y sus funcionalidades.",
   "/legal/terminos",
-)
+);
 
 export default function TerminosPage() {
   return (
     <article className="flex flex-col gap-6">
       <header>
-        <h1 className="text-3xl font-bold tracking-tight text-foreground">Terminos y condiciones</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-foreground">
+          Terminos y condiciones
+        </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Version 1.0 - plantilla de trabajo. Debe completarse y aprobarse antes de su
-          publicacion definitiva.
+          Version 1.0 - plantilla de trabajo. Debe completarse y aprobarse antes de su publicacion
+          definitiva.
         </p>
       </header>
 
@@ -38,10 +40,10 @@ export default function TerminosPage() {
       <section className="flex flex-col gap-2">
         <h2 className="text-xl font-semibold text-foreground">3. Datos y consentimiento</h2>
         <p className="text-foreground">
-          El registro de un nuevo usuario exige aceptar expresamente los terminos y la politica
-          de privacidad antes de completar el alta. Al crear una reserva, el sistema exige marcar
-          la aceptacion de la politica de cancelacion y reembolsos: la operacion no puede
-          completarse sin esa confirmacion.
+          El registro de un nuevo usuario exige aceptar expresamente los terminos y la politica de
+          privacidad antes de completar el alta. Al crear una reserva, el sistema exige marcar la
+          aceptacion de la politica de cancelacion y reembolsos: la operacion no puede completarse
+          sin esa confirmacion.
         </p>
       </section>
 
@@ -65,7 +67,9 @@ export default function TerminosPage() {
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="text-xl font-semibold text-foreground">6. Disponibilidad y responsabilidad</h2>
+        <h2 className="text-xl font-semibold text-foreground">
+          6. Disponibilidad y responsabilidad
+        </h2>
         <p className="text-foreground">
           El sistema puede estar sujeto a interrupciones por mantenimiento, actualizaciones o causas
           ajenas a los responsables. En la medida maxima permitida por la ley, no se asume
@@ -93,5 +97,5 @@ export default function TerminosPage() {
         .
       </p>
     </article>
-  )
+  );
 }

@@ -1,76 +1,63 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import {
-  UserPlus,
-  Mail,
-  Building2,
-  AlertCircle,
-  CheckCircle2,
-  Copy,
-  Eye,
-  EyeOff,
-} from "lucide-react"
-import { toast } from "@/components/ui/use-toast"
-import { api } from "@/lib/api"
-import { useAuth } from "@/lib/auth-context"
-import { cn } from "@/lib/utils"
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { UserPlus, Building2, AlertCircle, CheckCircle2, Copy, Eye, EyeOff } from "lucide-react";
+import { toast } from "@/components/ui/use-toast";
+import { api } from "@/lib/api";
+import { useAuth } from "@/lib/auth-context";
 
 export function RecepcionCreateView() {
-  const { user } = useAuth()
-  const tenantId = user?.tenantId ?? null
-  const tenantName = user?.tenantName ?? null
+  const { user } = useAuth();
+  const tenantId = user?.tenantId ?? null;
+  const tenantName = user?.tenantName ?? null;
 
-  const [loading, setLoading] = useState(false)
-  const [name, setName] = useState("")
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
-  const [success, setSuccess] = useState(false)
-  const [generatedPassword, setGeneratedPassword] = useState<string | null>(null)
-  const [showPassword, setShowPassword] = useState(false)
+  const [loading, setLoading] = useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [success, setSuccess] = useState(false);
+  const [generatedPassword, setGeneratedPassword] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoading(true)
+    e.preventDefault();
+    setLoading(true);
     try {
       await api.auth.createRecepcion({
         name,
         email,
         password,
         ...(tenantId ? { tenantId } : {}),
-      })
+      });
       // El backend ya no devuelve la contraseña; el admin acaba de escribirla.
-      setGeneratedPassword(password)
-      setSuccess(true)
-      setName("")
-      setEmail("")
-      setPassword("")
-      toast({ title: "Recepcionista creado", description: "El recepcionista ha sido agregado a su hotel" })
+      setGeneratedPassword(password);
+      setSuccess(true);
+      setName("");
+      setEmail("");
+      setPassword("");
+      toast({
+        title: "Recepcionista creado",
+        description: "El recepcionista ha sido agregado a su hotel",
+      });
     } catch (err) {
       toast({
         title: "Error al crear recepcionista",
         description: err instanceof Error ? err.message : "Intente de nuevo",
         variant: "destructive",
-      })
+      });
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const copyPassword = () => {
-    if (!generatedPassword) return
-    navigator.clipboard.writeText(generatedPassword)
-    toast({ title: "Contraseña copiada", description: "Se ha copiado al portapapeles" })
-  }
+    if (!generatedPassword) return;
+    navigator.clipboard.writeText(generatedPassword);
+    toast({ title: "Contraseña copiada", description: "Se ha copiado al portapapeles" });
+  };
 
   if (!tenantId) {
     return (
@@ -81,11 +68,12 @@ export function RecepcionCreateView() {
         <CardContent>
           <AlertCircle className="mr-2 h-4 w-4 text-yellow-500" />
           <span className="text-sm">
-            No tiene un hotel asignado. Contacte al superadministrador del sistema para que le asigne un hotel.
+            No tiene un hotel asignado. Contacte al superadministrador del sistema para que le
+            asigne un hotel.
           </span>
         </CardContent>
       </Card>
-    )
+    );
   }
 
   return (
@@ -104,7 +92,10 @@ export function RecepcionCreateView() {
           {success && generatedPassword && (
             <div className="rounded-md border border-green/30 bg-green/5 p-4">
               <div className="flex items-start gap-3">
-                <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-green-600" aria-hidden="true" />
+                <CheckCircle2
+                  className="mt-0.5 size-4 shrink-0 text-green-600"
+                  aria-hidden="true"
+                />
                 <div>
                   <p className="font-medium text-sm">Recepcionista creado correctamente</p>
                   <div className="mt-2 space-y-2">
@@ -131,12 +122,17 @@ export function RecepcionCreateView() {
                           onClick={() => setShowPassword(!showPassword)}
                           className="h-8 px-2"
                         >
-                          {showPassword ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+                          {showPassword ? (
+                            <EyeOff className="h-3 w-3" />
+                          ) : (
+                            <Eye className="h-3 w-3" />
+                          )}
                         </Button>
                       </div>
                     </div>
                     <p className="text-xs text-gray-500">
-                      Entregue esta contraseña al recepcionista. Podrá cambiarla después del primer ingreso.
+                      Entregue esta contraseña al recepcionista. Podrá cambiarla después del primer
+                      ingreso.
                     </p>
                   </div>
                 </div>
@@ -179,11 +175,7 @@ export function RecepcionCreateView() {
               </div>
               <div className="space-y-2">
                 <label className="text-sm font-medium">Hotel destino</label>
-                <Input
-                  value={tenantName ?? ""}
-                  disabled
-                  className="bg-muted"
-                />
+                <Input value={tenantName ?? ""} disabled className="bg-muted" />
                 <p className="text-xs text-muted-foreground">
                   Este recepcionista solo tendrá acceso a este hotel.
                 </p>
@@ -195,9 +187,25 @@ export function RecepcionCreateView() {
               >
                 {loading ? (
                   <span className="flex items-center gap-2">
-                    <svg aria-hidden="true" className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                    <svg
+                      aria-hidden="true"
+                      className="animate-spin h-4 w-4"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                    >
+                      <circle
+                        className="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        strokeWidth="4"
+                      />
+                      <path
+                        className="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                      />
                     </svg>
                     Creando...
                   </span>
@@ -213,5 +221,5 @@ export function RecepcionCreateView() {
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

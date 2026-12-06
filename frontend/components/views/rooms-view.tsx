@@ -1,12 +1,12 @@
-"use client"
+"use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Skeleton } from "@/components/ui/skeleton"
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
   TableBody,
@@ -14,14 +14,14 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table"
+} from "@/components/ui/table";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
+} from "@/components/ui/select";
 import {
   Dialog,
   DialogContent,
@@ -29,7 +29,7 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from "@/components/ui/dialog"
+} from "@/components/ui/dialog";
 import {
   BedDouble,
   Plus,
@@ -40,126 +40,141 @@ import {
   Users,
   AlertTriangle,
   RefreshCw,
-} from "lucide-react"
-import { api } from "@/lib/api"
-import { roomStatusConfig as statusConfig, roomTypeLabels as typeLabels } from "@/lib/constants"
-import { formatCurrency } from "@/lib/utils"
-import { NumericInput } from "@/components/ui/numeric-input"
-import type { Room, RoomStatus, Reservation, Guest } from "@/lib/types"
+} from "lucide-react";
+import { api } from "@/lib/api";
+import { roomStatusConfig as statusConfig, roomTypeLabels as typeLabels } from "@/lib/constants";
+import { formatCurrency } from "@/lib/utils";
+import { NumericInput } from "@/components/ui/numeric-input";
+import type { Room, RoomStatus, Reservation, Guest } from "@/lib/types";
 
 interface NewRoomForm {
-  number: string
-  floor: string
-  type: Room["type"]
-  maxCapacity: string
-  pricePerNight: string
+  number: string;
+  floor: string;
+  type: Room["type"];
+  maxCapacity: string;
+  pricePerNight: string;
 }
 
-const emptyForm: NewRoomForm = { number: "", floor: "1", type: "doble", maxCapacity: "2", pricePerNight: "" }
+const emptyForm: NewRoomForm = {
+  number: "",
+  floor: "1",
+  type: "doble",
+  maxCapacity: "2",
+  pricePerNight: "",
+};
 
 function todayISO() {
-  const d = new Date()
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
 export function RoomsView() {
-  const [filterFloor, setFilterFloor] = useState<string>("all")
-  const [filterType, setFilterType] = useState<string>("all")
-  const [filterStatus, setFilterStatus] = useState<string>("all")
-  const [rooms, setRooms] = useState<Room[]>([])
-  const [activeReservations, setActiveReservations] = useState<Reservation[]>([])
-  const [guests, setGuests] = useState<Guest[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [saving, setSaving] = useState(false)
+  const [filterFloor, setFilterFloor] = useState<string>("all");
+  const [filterType, setFilterType] = useState<string>("all");
+  const [filterStatus, setFilterStatus] = useState<string>("all");
+  const [rooms, setRooms] = useState<Room[]>([]);
+  const [activeReservations, setActiveReservations] = useState<Reservation[]>([]);
+  const [guests, setGuests] = useState<Guest[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
-  const [editRoom, setEditRoom] = useState<Room | null>(null)
-  const [editStatus, setEditStatus] = useState<RoomStatus>("libre")
-  const [editPrice, setEditPrice] = useState<string>("")
-  const [addDialogOpen, setAddDialogOpen] = useState(false)
-  const [newRoom, setNewRoom] = useState<NewRoomForm>(emptyForm)
+  const [editRoom, setEditRoom] = useState<Room | null>(null);
+  const [editStatus, setEditStatus] = useState<RoomStatus>("libre");
+  const [editPrice, setEditPrice] = useState<string>("");
+  const [addDialogOpen, setAddDialogOpen] = useState(false);
+  const [newRoom, setNewRoom] = useState<NewRoomForm>(emptyForm);
 
   const load = useCallback(() => {
-    setLoading(true)
-    setError(null)
-    Promise.all([
-      api.rooms.get(),
-      api.reservations.get(),
-      api.guests.get(),
-    ])
+    setLoading(true);
+    setError(null);
+    Promise.all([api.rooms.get(), api.reservations.get(), api.guests.get()])
       .then(([r, res, g]) => {
-        setRooms(r)
-        setActiveReservations(res)
-        setGuests(g)
+        setRooms(r);
+        setActiveReservations(res);
+        setGuests(g);
       })
       .catch((err) => setError(err instanceof Error ? err.message : "Error al cargar habitaciones"))
-      .finally(() => setLoading(false))
-  }, [])
+      .finally(() => setLoading(false));
+  }, []);
 
-  useEffect(() => { load() }, [load])
+  useEffect(() => {
+    load();
+  }, [load]);
 
-  const guestMap = useMemo(() => new Map(guests.map((g) => [g.id, g])), [guests])
+  const guestMap = useMemo(() => new Map(guests.map((g) => [g.id, g])), [guests]);
 
-  const floors = useMemo(() => [...new Set(rooms.map((r) => r.floor))].sort(), [rooms])
+  const floors = useMemo(() => [...new Set(rooms.map((r) => r.floor))].sort(), [rooms]);
 
-  const filteredRooms = useMemo(() => rooms.filter((r) => {
-    if (filterFloor !== "all" && r.floor !== Number(filterFloor)) return false
-    if (filterType !== "all" && r.type !== filterType) return false
-    if (filterStatus !== "all" && r.status !== filterStatus) return false
-    return true
-  }), [rooms, filterFloor, filterType, filterStatus])
+  const filteredRooms = useMemo(
+    () =>
+      rooms.filter((r) => {
+        if (filterFloor !== "all" && r.floor !== Number(filterFloor)) return false;
+        if (filterType !== "all" && r.type !== filterType) return false;
+        if (filterStatus !== "all" && r.status !== filterStatus) return false;
+        return true;
+      }),
+    [rooms, filterFloor, filterType, filterStatus],
+  );
 
   const statusCounts = useMemo(() => {
-    const counts: Record<RoomStatus, number> = { libre: 0, ocupada: 0, mantenimiento: 0, limpieza: 0 }
-    rooms.forEach((r) => { counts[r.status] = (counts[r.status] ?? 0) + 1 })
-    return counts
-  }, [rooms])
+    const counts: Record<RoomStatus, number> = {
+      libre: 0,
+      ocupada: 0,
+      mantenimiento: 0,
+      limpieza: 0,
+    };
+    rooms.forEach((r) => {
+      counts[r.status] = (counts[r.status] ?? 0) + 1;
+    });
+    return counts;
+  }, [rooms]);
 
   const occupantByRoom = useMemo(() => {
-    const map = new Map<string, Guest>()
-    const today = todayISO()
+    const map = new Map<string, Guest>();
+    const today = todayISO();
     const vigentes = activeReservations
       .filter((r) => (r.status === "confirmada" || r.status === "checkin") && r.checkOut > today)
-      .sort((a, b) => (a.status === "checkin" ? -1 : 0) - (b.status === "checkin" ? -1 : 0))
+      .sort((a, b) => (a.status === "checkin" ? -1 : 0) - (b.status === "checkin" ? -1 : 0));
     vigentes.forEach((r) => {
       if (!map.has(r.roomId)) {
-        const guest = guestMap.get(r.guestId)
-        if (guest) map.set(r.roomId, guest)
+        const guest = guestMap.get(r.guestId);
+        if (guest) map.set(r.roomId, guest);
       }
-    })
-    return map
-  }, [activeReservations, guestMap])
+    });
+    return map;
+  }, [activeReservations, guestMap]);
 
   function handleOpenEdit(room: Room) {
-    setEditRoom(room)
-    setEditStatus(room.status)
-    setEditPrice(room.pricePerNight.toString())
+    setEditRoom(room);
+    setEditStatus(room.status);
+    setEditPrice(room.pricePerNight.toString());
   }
 
   async function handleSaveEdit() {
-    if (!editRoom) return
-    setSaving(true)
-    setError(null)
+    if (!editRoom) return;
+    setSaving(true);
+    setError(null);
     try {
-      const price = Number(editPrice)
+      const price = Number(editPrice);
       if (Number.isFinite(price) && price !== editRoom.pricePerNight) {
-        await api.rooms.update(editRoom.id, { pricePerNight: price })
+        await api.rooms.update(editRoom.id, { pricePerNight: price });
       }
       if (editStatus !== editRoom.status) {
-        await api.rooms.updateStatus(editRoom.id, editStatus)
+        await api.rooms.updateStatus(editRoom.id, editStatus);
       }
-      setEditRoom(null)
-      await load()
+      setEditRoom(null);
+      await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al guardar habitacion")
+      setError(err instanceof Error ? err.message : "Error al guardar habitacion");
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
   }
 
   async function handleCreateRoom() {
-    setSaving(true)
-    setError(null)
+    setSaving(true);
+    setError(null);
     try {
       await api.rooms.create({
         number: newRoom.number,
@@ -167,14 +182,14 @@ export function RoomsView() {
         type: newRoom.type,
         maxCapacity: Number(newRoom.maxCapacity),
         pricePerNight: Number(newRoom.pricePerNight),
-      })
-      setAddDialogOpen(false)
-      setNewRoom(emptyForm)
-      await load()
+      });
+      setAddDialogOpen(false);
+      setNewRoom(emptyForm);
+      await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al crear habitacion")
+      setError(err instanceof Error ? err.message : "Error al crear habitacion");
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
   }
 
@@ -186,11 +201,13 @@ export function RoomsView() {
           <Skeleton className="h-4 w-72" />
         </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-24" />)}
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton key={i} className="h-24" />
+          ))}
         </div>
         <Skeleton className="h-72" />
       </div>
-    )
+    );
   }
 
   if (error && rooms.length === 0) {
@@ -198,17 +215,23 @@ export function RoomsView() {
       <div className="flex flex-col items-center justify-center gap-4 py-24 text-center">
         <AlertTriangle className="size-10 text-destructive" aria-hidden="true" />
         <p className="text-sm text-muted-foreground">{error}</p>
-        <Button onClick={load}><RefreshCw className="mr-1 size-4" /> Reintentar</Button>
+        <Button onClick={load}>
+          <RefreshCw className="mr-1 size-4" /> Reintentar
+        </Button>
       </div>
-    )
+    );
   }
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-start justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">Gestion de Habitaciones</h1>
-          <p className="text-muted-foreground text-sm">Administra habitaciones, estados y tarifas</p>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">
+            Gestion de Habitaciones
+          </h1>
+          <p className="text-muted-foreground text-sm">
+            Administra habitaciones, estados y tarifas
+          </p>
         </div>
         <Button onClick={() => setAddDialogOpen(true)}>
           <Plus className="mr-1 size-4" aria-hidden="true" />
@@ -226,7 +249,7 @@ export function RoomsView() {
       {/* Status Summary */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {(Object.keys(statusConfig) as RoomStatus[]).map((status) => {
-          const config = statusConfig[status]
+          const config = statusConfig[status];
           return (
             <Card
               key={status}
@@ -237,14 +260,16 @@ export function RoomsView() {
               onClick={() => setFilterStatus(filterStatus === status ? "all" : status)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault()
-                  setFilterStatus(filterStatus === status ? "all" : status)
+                  e.preventDefault();
+                  setFilterStatus(filterStatus === status ? "all" : status);
                 }
               }}
             >
               <CardContent className="pt-4 pb-4">
                 <div className="flex items-center gap-3">
-                  <div className={`flex size-9 items-center justify-center rounded-md ${config.className}`}>
+                  <div
+                    className={`flex size-9 items-center justify-center rounded-md ${config.className}`}
+                  >
                     {config.icon}
                   </div>
                   <div>
@@ -254,7 +279,7 @@ export function RoomsView() {
                 </div>
               </CardContent>
             </Card>
-          )
+          );
         })}
       </div>
 
@@ -277,7 +302,9 @@ export function RoomsView() {
                 <SelectContent>
                   <SelectItem value="all">Todas</SelectItem>
                   {floors.map((f) => (
-                    <SelectItem key={f} value={f.toString()}>Planta {f}</SelectItem>
+                    <SelectItem key={f} value={f.toString()}>
+                      Planta {f}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -291,7 +318,9 @@ export function RoomsView() {
                 <SelectContent>
                   <SelectItem value="all">Todos</SelectItem>
                   {(Object.keys(typeLabels) as Room["type"][]).map((t) => (
-                    <SelectItem key={t} value={t}>{typeLabels[t]}</SelectItem>
+                    <SelectItem key={t} value={t}>
+                      {typeLabels[t]}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -305,7 +334,9 @@ export function RoomsView() {
                 <SelectContent>
                   <SelectItem value="all">Todos</SelectItem>
                   {(Object.keys(statusConfig) as RoomStatus[]).map((s) => (
-                    <SelectItem key={s} value={s}>{statusConfig[s].label}</SelectItem>
+                    <SelectItem key={s} value={s}>
+                      {statusConfig[s].label}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -315,7 +346,11 @@ export function RoomsView() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => { setFilterFloor("all"); setFilterType("all"); setFilterStatus("all") }}
+                  onClick={() => {
+                    setFilterFloor("all");
+                    setFilterType("all");
+                    setFilterStatus("all");
+                  }}
                 >
                   Limpiar filtros
                 </Button>
@@ -328,9 +363,7 @@ export function RoomsView() {
       {/* Rooms Table */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-foreground">
-            Habitaciones ({filteredRooms.length})
-          </CardTitle>
+          <CardTitle className="text-foreground">Habitaciones ({filteredRooms.length})</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
@@ -350,14 +383,17 @@ export function RoomsView() {
               <TableBody>
                 {filteredRooms.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={8} className="text-center py-8 text-sm text-muted-foreground">
+                    <TableCell
+                      colSpan={8}
+                      className="text-center py-8 text-sm text-muted-foreground"
+                    >
                       No hay habitaciones que coincidan con los filtros
                     </TableCell>
                   </TableRow>
                 )}
                 {filteredRooms.map((room) => {
-                  const config = statusConfig[room.status]
-                  const occupant = occupantByRoom.get(room.id)
+                  const config = statusConfig[room.status];
+                  const occupant = occupantByRoom.get(room.id);
                   return (
                     <TableRow key={room.id}>
                       <TableCell>
@@ -411,7 +447,7 @@ export function RoomsView() {
                         </Button>
                       </TableCell>
                     </TableRow>
-                  )
+                  );
                 })}
               </TableBody>
             </Table>
@@ -423,7 +459,9 @@ export function RoomsView() {
       <Dialog open={!!editRoom} onOpenChange={() => setEditRoom(null)}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-foreground">Editar Habitacion {editRoom?.number}</DialogTitle>
+            <DialogTitle className="text-foreground">
+              Editar Habitacion {editRoom?.number}
+            </DialogTitle>
             <DialogDescription>Modifica el estado y la tarifa de la habitacion</DialogDescription>
           </DialogHeader>
           {editRoom && (
@@ -431,11 +469,15 @@ export function RoomsView() {
               <div className="grid grid-cols-2 gap-4 rounded-md border p-4">
                 <div>
                   <p className="text-xs text-muted-foreground">Tipo</p>
-                  <p className="text-sm font-medium text-foreground capitalize">{typeLabels[editRoom.type]}</p>
+                  <p className="text-sm font-medium text-foreground capitalize">
+                    {typeLabels[editRoom.type]}
+                  </p>
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Capacidad</p>
-                  <p className="text-sm font-medium text-foreground">{editRoom.maxCapacity} personas</p>
+                  <p className="text-sm font-medium text-foreground">
+                    {editRoom.maxCapacity} personas
+                  </p>
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Planta</p>
@@ -456,7 +498,9 @@ export function RoomsView() {
                     </SelectTrigger>
                     <SelectContent>
                       {(Object.keys(statusConfig) as RoomStatus[]).map((s) => (
-                        <SelectItem key={s} value={s}>{statusConfig[s].label}</SelectItem>
+                        <SelectItem key={s} value={s}>
+                          {statusConfig[s].label}
+                        </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
@@ -475,7 +519,9 @@ export function RoomsView() {
               </div>
 
               <DialogFooter>
-                <Button variant="outline" onClick={() => setEditRoom(null)} disabled={saving}>Cancelar</Button>
+                <Button variant="outline" onClick={() => setEditRoom(null)} disabled={saving}>
+                  Cancelar
+                </Button>
                 <Button onClick={handleSaveEdit} disabled={saving}>
                   {saving ? "Guardando..." : "Guardar Cambios"}
                 </Button>
@@ -486,7 +532,13 @@ export function RoomsView() {
       </Dialog>
 
       {/* Add Room Dialog */}
-      <Dialog open={addDialogOpen} onOpenChange={(open) => { setAddDialogOpen(open); if (!open) setNewRoom(emptyForm) }}>
+      <Dialog
+        open={addDialogOpen}
+        onOpenChange={(open) => {
+          setAddDialogOpen(open);
+          if (!open) setNewRoom(emptyForm);
+        }}
+      >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="text-foreground">Nueva Habitacion</DialogTitle>
@@ -518,13 +570,18 @@ export function RoomsView() {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <Label className="text-sm">Tipo</Label>
-                <Select value={newRoom.type} onValueChange={(v) => setNewRoom({ ...newRoom, type: v as Room["type"] })}>
+                <Select
+                  value={newRoom.type}
+                  onValueChange={(v) => setNewRoom({ ...newRoom, type: v as Room["type"] })}
+                >
                   <SelectTrigger className="mt-1">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     {(Object.keys(typeLabels) as Room["type"][]).map((t) => (
-                      <SelectItem key={t} value={t}>{typeLabels[t]}</SelectItem>
+                      <SelectItem key={t} value={t}>
+                        {typeLabels[t]}
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -553,14 +610,22 @@ export function RoomsView() {
               />
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setAddDialogOpen(false)} disabled={saving}>Cancelar</Button>
+              <Button variant="outline" onClick={() => setAddDialogOpen(false)} disabled={saving}>
+                Cancelar
+              </Button>
               <Button onClick={handleCreateRoom} disabled={saving}>
-                {saving ? "Creando..." : (<><Plus className="mr-1 size-4" aria-hidden="true" /> Crear Habitacion</>)}
+                {saving ? (
+                  "Creando..."
+                ) : (
+                  <>
+                    <Plus className="mr-1 size-4" aria-hidden="true" /> Crear Habitacion
+                  </>
+                )}
               </Button>
             </DialogFooter>
           </div>
         </DialogContent>
       </Dialog>
     </div>
-  )
+  );
 }

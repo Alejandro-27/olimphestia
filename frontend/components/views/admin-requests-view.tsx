@@ -1,6 +1,6 @@
-"use client"
+"use client";
 
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect, useCallback } from "react";
 import {
   Table,
   TableBody,
@@ -8,16 +8,16 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+} from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
+} from "@/components/ui/select";
 import {
   Dialog,
   DialogContent,
@@ -25,137 +25,111 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog"
-import { Badge } from "@/components/ui/badge"
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-} from "@/components/ui/alert"
-import {
-  CheckCircle2,
-  Plus,
-  UserPlus,
-  Mail,
-  Building2,
-  ShieldAlert,
-  Loader2,
-} from "lucide-react"
-import { toast } from "@/components/ui/use-toast"
-import { api } from "@/lib/api"
-import type { PendingRequest, TenantInfo, ApproveRequestInput, CreateTenantInput } from "@/lib/api"
-
-function StatusBadge({ status }: { status: string }) {
-  const variants: Record<string, string> = {
-    pendiente: "bg-yellow-100 text-yellow-800 border-yellow-200",
-    activo: "bg-emerald-100 text-emerald-800 border-emerald-200",
-    rechazado: "bg-destructive/10 text-destructive border-destructive/20",
-    suspendido: "bg-slate-100 text-slate-600 border-slate-200",
-  }
-  return (
-    <Badge variant="secondary" className={variants[status] || "border-none"}>
-      {status.charAt(0).toUpperCase() + status.slice(1)}
-    </Badge>
-  )
-}
+} from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { CheckCircle2, Plus, UserPlus, Mail, Building2, Loader2 } from "lucide-react";
+import { toast } from "@/components/ui/use-toast";
+import { api } from "@/lib/api";
+import type { PendingRequest, TenantInfo, ApproveRequestInput } from "@/lib/api";
 
 export function AdminRequestsView() {
-  const [requests, setRequests] = useState<PendingRequest[]>([])
-  const [tenants, setTenants] = useState<TenantInfo[]>([])
-  const [loading, setLoading] = useState(false)
-  const [saving, setSaving] = useState(false)
-  const [openDialog, setOpenDialog] = useState(false)
-  const [openTenantDialog, setOpenTenantDialog] = useState(false)
-  const [selectedRequest, setSelectedRequest] = useState<PendingRequest | null>(null)
-  const [newTenantName, setNewTenantName] = useState("")
-  const [newTenantSlug, setNewTenantSlug] = useState("")
+  const [requests, setRequests] = useState<PendingRequest[]>([]);
+  const [tenants, setTenants] = useState<TenantInfo[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [openDialog, setOpenDialog] = useState(false);
+  const [openTenantDialog, setOpenTenantDialog] = useState(false);
+  const [selectedRequest, setSelectedRequest] = useState<PendingRequest | null>(null);
+  const [newTenantName, setNewTenantName] = useState("");
+  const [newTenantSlug, setNewTenantSlug] = useState("");
 
   const fetchRequests = useCallback(async () => {
-    setLoading(true)
+    setLoading(true);
     try {
-      const data = await api.auth.pendingRequests()
-      setRequests(data.requests)
+      const data = await api.auth.pendingRequests();
+      setRequests(data.requests);
     } catch (err) {
       toast({
         title: "Error al cargar solicitudes",
         description: err instanceof Error ? err.message : "Intente de nuevo",
         variant: "destructive",
-      })
+      });
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }, [])
+  }, []);
 
   const fetchTenants = useCallback(async () => {
     try {
-      const data = await api.auth.tenants()
-      setTenants(data.tenants)
+      const data = await api.auth.tenants();
+      setTenants(data.tenants);
     } catch {
       // silencioso
     }
-  }, [])
+  }, []);
 
   useEffect(() => {
-    fetchRequests()
-    fetchTenants()
-  }, [fetchRequests, fetchTenants])
+    fetchRequests();
+    fetchTenants();
+  }, [fetchRequests, fetchTenants]);
 
   const handleApprove = async (input: ApproveRequestInput) => {
-    setSaving(true)
+    setSaving(true);
     try {
-      await api.auth.approveRequest(input)
-      toast({ title: "Solicitud aprobada", description: "El usuario ya puede iniciar sesión" })
-      setOpenDialog(false)
-      setSelectedRequest(null)
-      fetchRequests()
+      await api.auth.approveRequest(input);
+      toast({ title: "Solicitud aprobada", description: "El usuario ya puede iniciar sesión" });
+      setOpenDialog(false);
+      setSelectedRequest(null);
+      fetchRequests();
     } catch (err) {
       toast({
         title: "Error al aprobar",
         description: err instanceof Error ? err.message : "Intente de nuevo",
         variant: "destructive",
-      })
+      });
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
-  }
+  };
 
   const handleReject = async (userId: string) => {
-    setSaving(true)
+    setSaving(true);
     try {
-      await api.auth.rejectRequest({ userId })
-      toast({ title: "Solicitud rechazada", description: "La cuenta ha sido rechazada" })
-      fetchRequests()
+      await api.auth.rejectRequest({ userId });
+      toast({ title: "Solicitud rechazada", description: "La cuenta ha sido rechazada" });
+      fetchRequests();
     } catch (err) {
       toast({
         title: "Error al rechazar",
         description: err instanceof Error ? err.message : "Intente de nuevo",
         variant: "destructive",
-      })
+      });
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
-  }
+  };
 
   const handleCreateTenant = async () => {
-    setSaving(true)
+    setSaving(true);
     try {
-      await api.auth.createTenant({ name: newTenantName, slug: newTenantSlug })
-      toast({ title: "Hotel creado", description: "El hotel ahora puede asignarse a usuarios" })
-      setOpenTenantDialog(false)
-      setNewTenantName("")
-      setNewTenantSlug("")
-      fetchTenants()
-      fetchRequests()
+      await api.auth.createTenant({ name: newTenantName, slug: newTenantSlug });
+      toast({ title: "Hotel creado", description: "El hotel ahora puede asignarse a usuarios" });
+      setOpenTenantDialog(false);
+      setNewTenantName("");
+      setNewTenantSlug("");
+      fetchTenants();
+      fetchRequests();
     } catch (err) {
       toast({
         title: "Error al crear hotel",
         description: err instanceof Error ? err.message : "Intente de nuevo",
         variant: "destructive",
-      })
+      });
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
-  }
+  };
 
   return (
     <div className="space-y-6">
@@ -167,10 +141,7 @@ export function AdminRequestsView() {
             Revise y apruebe o rechace las cuentas de todos los hoteles del sistema.
           </p>
         </div>
-        <Button
-          onClick={() => setOpenTenantDialog(true)}
-          disabled={saving}
-        >
+        <Button onClick={() => setOpenTenantDialog(true)} disabled={saving}>
           <Building2 className="mr-2 h-4 w-4" />
           Crear Hotel
         </Button>
@@ -181,7 +152,8 @@ export function AdminRequestsView() {
         <Alert>
           <AlertTitle>No hay solicitudes pendientes</AlertTitle>
           <AlertDescription>
-            Todas las cuentas han sido revisadas. Los nuevos registros aparecerán aquí para su aprobación.
+            Todas las cuentas han sido revisadas. Los nuevos registros aparecerán aquí para su
+            aprobación.
           </AlertDescription>
         </Alert>
       )}
@@ -216,16 +188,16 @@ export function AdminRequestsView() {
                 <TableCell>
                   <Badge variant="outline">{req.role}</Badge>
                 </TableCell>
-                <TableCell>{req.tenantName || <span className="text-muted-foreground">Sin asignar</span>}</TableCell>
                 <TableCell>
-                  {new Date(req.createdAt).toLocaleDateString("es-ES")}
+                  {req.tenantName || <span className="text-muted-foreground">Sin asignar</span>}
                 </TableCell>
+                <TableCell>{new Date(req.createdAt).toLocaleDateString("es-ES")}</TableCell>
                 <TableCell className="text-right">
                   <Button
                     size="sm"
                     onClick={() => {
-                      setSelectedRequest(req)
-                      setOpenDialog(true)
+                      setSelectedRequest(req);
+                      setOpenDialog(true);
                     }}
                     className="w-24"
                   >
@@ -237,7 +209,7 @@ export function AdminRequestsView() {
                     variant="destructive"
                     onClick={() => {
                       if (window.confirm(`¿Rechazar la cuenta de ${req.name} (${req.email})?`)) {
-                        handleReject(req.id)
+                        handleReject(req.id);
                       }
                     }}
                     className="w-24"
@@ -257,7 +229,8 @@ export function AdminRequestsView() {
           <DialogHeader>
             <DialogTitle>Aprobar solicitud</DialogTitle>
             <DialogDescription>
-              Asigne un hotel y un rol a <strong>{selectedRequest?.name}</strong> ({selectedRequest?.email}).
+              Asigne un hotel y un rol a <strong>{selectedRequest?.name}</strong> (
+              {selectedRequest?.email}).
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
@@ -268,7 +241,10 @@ export function AdminRequestsView() {
                   defaultValue={(selectedRequest?.role as "admin" | "recepcion") ?? "recepcion"}
                   onValueChange={(value) => {
                     if (selectedRequest) {
-                      setSelectedRequest({ ...selectedRequest, role: value as "admin" | "recepcion" })
+                      setSelectedRequest({
+                        ...selectedRequest,
+                        role: value as "admin" | "recepcion",
+                      });
                     }
                   }}
                 >
@@ -287,7 +263,7 @@ export function AdminRequestsView() {
                   defaultValue={selectedRequest?.tenantId ?? ""}
                   onValueChange={(value) => {
                     if (selectedRequest) {
-                      setSelectedRequest({ ...selectedRequest, tenantId: value })
+                      setSelectedRequest({ ...selectedRequest, tenantId: value });
                     }
                   }}
                 >
@@ -314,12 +290,21 @@ export function AdminRequestsView() {
                     userId: selectedRequest.id,
                     role: selectedRequest.role as "admin" | "recepcion",
                     tenantId: selectedRequest.tenantId,
-                  })
+                  });
                 }
               }}
-              disabled={saving || !selectedRequest?.role || !selectedRequest?.tenantId || tenants.length === 0}
+              disabled={
+                saving ||
+                !selectedRequest?.role ||
+                !selectedRequest?.tenantId ||
+                tenants.length === 0
+              }
             >
-              {saving ? <Loader2 className="mr-2 h-3 w-3" /> : <CheckCircle2 className="mr-2 h-3 w-3" />}
+              {saving ? (
+                <Loader2 className="mr-2 h-3 w-3" />
+              ) : (
+                <CheckCircle2 className="mr-2 h-3 w-3" />
+              )}
               Aprobar
             </Button>
           </DialogFooter>
@@ -332,13 +317,17 @@ export function AdminRequestsView() {
           <DialogHeader>
             <DialogTitle>Crear hotel</DialogTitle>
             <DialogDescription>
-              Cada usuario debe pertenecer a un hotel. Cree uno antes de aprobar recepciones o administradores de hotel.
+              Cada usuario debe pertenecer a un hotel. Cree uno antes de aprobar recepciones o
+              administradores de hotel.
             </DialogDescription>
           </DialogHeader>
-          <form className="space-y-4" onSubmit={(e) => {
-            e.preventDefault()
-            handleCreateTenant()
-          }}>
+          <form
+            className="space-y-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleCreateTenant();
+            }}
+          >
             <div className="space-y-2">
               <label className="text-sm font-medium">Nombre del hotel</label>
               <Input
@@ -369,5 +358,5 @@ export function AdminRequestsView() {
         </DialogContent>
       </Dialog>
     </div>
-  )
+  );
 }

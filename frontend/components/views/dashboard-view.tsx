@@ -1,11 +1,11 @@
-"use client"
+"use client";
 
-import { useEffect, useMemo, useState } from "react"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Progress } from "@/components/ui/progress"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Button } from "@/components/ui/button"
+import { useEffect, useMemo, useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
 import {
   BedDouble,
   DollarSign,
@@ -19,18 +19,18 @@ import {
   CalendarCheck,
   UtensilsCrossed,
   RefreshCw,
-} from "lucide-react"
-import { api, type DashboardReport, type OccupancyReport, type FinancialReport } from "@/lib/api"
-import { useAuth } from "@/lib/auth-context"
-import type { Guest, Room, Product } from "@/lib/types"
-import { formatCurrency } from "@/lib/utils"
+} from "lucide-react";
+import { api, type DashboardReport, type OccupancyReport, type FinancialReport } from "@/lib/api";
+import { useAuth } from "@/lib/auth-context";
+import type { Guest, Room, Product } from "@/lib/types";
+import { formatCurrency } from "@/lib/utils";
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
-} from "@/components/ui/chart"
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
+} from "@/components/ui/chart";
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
 const chartConfig = {
   ingresos: {
@@ -41,30 +41,30 @@ const chartConfig = {
     label: "Gastos",
     color: "var(--chart-2)",
   },
-} satisfies ChartConfig
+} satisfies ChartConfig;
 
 export function DashboardView({ onNavigate }: { onNavigate: (view: string) => void }) {
-  const { user } = useAuth()
-  const isAdmin = user?.role === 'admin' || user?.role === 'superadmin'
-  const [dashboard, setDashboard] = useState<DashboardReport | null>(null)
-  const [occupancy, setOccupancy] = useState<OccupancyReport | null>(null)
-  const [financial, setFinancial] = useState<FinancialReport | null>(null)
-  const [guests, setGuests] = useState<Guest[]>([])
-  const [rooms, setRooms] = useState<Room[]>([])
-  const [products, setProducts] = useState<Product[]>([])
-  const [sales, setSales] = useState<(import("@/lib/types").Sale)[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [checkingIn, setCheckingIn] = useState<string | null>(null)
-  const [actionError, setActionError] = useState<string | null>(null)
+  const { user } = useAuth();
+  const isAdmin = user?.role === "admin" || user?.role === "superadmin";
+  const [dashboard, setDashboard] = useState<DashboardReport | null>(null);
+  const [occupancy, setOccupancy] = useState<OccupancyReport | null>(null);
+  const [financial, setFinancial] = useState<FinancialReport | null>(null);
+  const [guests, setGuests] = useState<Guest[]>([]);
+  const [rooms, setRooms] = useState<Room[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [sales, setSales] = useState<import("@/lib/types").Sale[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [checkingIn, setCheckingIn] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const navigateTo = (view: string) => () => {
-    onNavigate(view)
-  }
+    onNavigate(view);
+  };
 
   const load = useMemo(
     () => () => {
-      setLoading(true)
-      setError(null)
+      setLoading(true);
+      setError(null);
       Promise.all([
         api.reports.dashboard(),
         api.reports.occupancy(),
@@ -75,73 +75,77 @@ export function DashboardView({ onNavigate }: { onNavigate: (view: string) => vo
         api.sales.get(),
       ])
         .then(([dash, occ, fin, g, r, p, s]) => {
-          setDashboard(dash)
-          setOccupancy(occ)
-          setFinancial(fin)
-          setGuests(g)
-          setRooms(r)
-          setProducts(p)
-          setSales(s)
+          setDashboard(dash);
+          setOccupancy(occ);
+          setFinancial(fin);
+          setGuests(g);
+          setRooms(r);
+          setProducts(p);
+          setSales(s);
         })
         .catch((err) => setError(err instanceof Error ? err.message : "Error al cargar los datos"))
-        .finally(() => setLoading(false))
+        .finally(() => setLoading(false));
     },
-    [isAdmin]
-  )
+    [isAdmin],
+  );
 
   useEffect(() => {
-    load()
-  }, [load])
+    load();
+  }, [load]);
 
   async function handleCheckin(id: string) {
-    setCheckingIn(id)
-    setActionError(null)
+    setCheckingIn(id);
+    setActionError(null);
     try {
-      await api.reservations.checkin(id)
-      load()
+      await api.reservations.checkin(id);
+      load();
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : "Error en el check-in")
+      setActionError(err instanceof Error ? err.message : "Error en el check-in");
     } finally {
-      setCheckingIn(null)
+      setCheckingIn(null);
     }
   }
 
-  const guestMap = useMemo(() => new Map(guests.map((g) => [g.id, g])), [guests])
-  const roomMap = useMemo(() => new Map(rooms.map((r) => [r.id, r])), [rooms])
+  const guestMap = useMemo(() => new Map(guests.map((g) => [g.id, g])), [guests]);
+  const roomMap = useMemo(() => new Map(rooms.map((r) => [r.id, r])), [rooms]);
 
   const byStatus = useMemo(() => {
-    if (!occupancy) return { libre: 0, ocupada: 0, mantenimiento: 0, limpieza: 0 }
-    const map: Record<string, number> = {}
-    occupancy.byStatus.forEach((s) => { map[s.status] = s.count })
-    return { libre: map.libre ?? 0, ocupada: map.ocupada ?? 0, mantenimiento: map.mantenimiento ?? 0, limpieza: map.limpieza ?? 0 }
-  }, [occupancy])
+    if (!occupancy) return { libre: 0, ocupada: 0, mantenimiento: 0, limpieza: 0 };
+    const map: Record<string, number> = {};
+    occupancy.byStatus.forEach((s) => {
+      map[s.status] = s.count;
+    });
+    return {
+      libre: map.libre ?? 0,
+      ocupada: map.ocupada ?? 0,
+      mantenimiento: map.mantenimiento ?? 0,
+      limpieza: map.limpieza ?? 0,
+    };
+  }, [occupancy]);
 
-  const pendingCheckins = dashboard?.pendingCheckins ?? []
+  const pendingCheckins = dashboard?.pendingCheckins ?? [];
 
-  const todayReservations = useMemo(
-    () => pendingCheckins.slice(0, 5),
-    [pendingCheckins]
-  )
+  const todayReservations = useMemo(() => pendingCheckins.slice(0, 5), [pendingCheckins]);
 
   const topProducts = useMemo(() => {
-    const countMap: Record<string, number> = {}
+    const countMap: Record<string, number> = {};
     sales.forEach((s) => {
       s.items.forEach((i) => {
-        countMap[i.productId] = (countMap[i.productId] || 0) + i.quantity
-      })
-    })
+        countMap[i.productId] = (countMap[i.productId] || 0) + i.quantity;
+      });
+    });
     return Object.entries(countMap)
       .map(([id, qty]) => {
-        const product = products.find((p) => p.id === id)
-        return { product, qty }
+        const product = products.find((p) => p.id === id);
+        return { product, qty };
       })
       .filter((x): x is { product: Product; qty: number } => x.product !== undefined)
       .sort((a, b) => b.qty - a.qty)
-      .slice(0, 5)
-  }, [sales, products])
+      .slice(0, 5);
+  }, [sales, products]);
 
-  const maxTopQty = topProducts.length ? topProducts[0].qty : 1
-  const monthlyRevenueData = financial?.monthlyRevenue ?? []
+  const maxTopQty = topProducts.length ? topProducts[0].qty : 1;
+  const monthlyRevenueData = financial?.monthlyRevenue ?? [];
 
   if (loading) {
     return (
@@ -151,14 +155,16 @@ export function DashboardView({ onNavigate }: { onNavigate: (view: string) => vo
           <Skeleton className="h-4 w-72" />
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-32" />)}
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton key={i} className="h-32" />
+          ))}
         </div>
         <div className="grid gap-6 lg:grid-cols-3">
           <Skeleton className="h-[350px] lg:col-span-2" />
           <Skeleton className="h-[350px]" />
         </div>
       </div>
-    )
+    );
   }
 
   if (error && !dashboard) {
@@ -166,9 +172,11 @@ export function DashboardView({ onNavigate }: { onNavigate: (view: string) => vo
       <div className="flex flex-col items-center justify-center gap-4 py-24 text-center">
         <AlertTriangle className="size-10 text-destructive" aria-hidden="true" />
         <p className="text-sm text-muted-foreground">{error}</p>
-        <Button onClick={load}><RefreshCw className="mr-1 size-4" /> Reintentar</Button>
+        <Button onClick={load}>
+          <RefreshCw className="mr-1 size-4" /> Reintentar
+        </Button>
       </div>
-    )
+    );
   }
 
   return (
@@ -186,25 +194,42 @@ export function DashboardView({ onNavigate }: { onNavigate: (view: string) => vo
           className="cursor-pointer hover:bg-muted/50 transition-colors"
         >
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Tasa de Ocupacion</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">
+              Tasa de Ocupacion
+            </CardTitle>
             <BedDouble className="size-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="flex items-center gap-4">
               <div className="relative flex size-16 items-center justify-center">
                 <svg className="size-16 -rotate-90" viewBox="0 0 64 64">
-                  <circle cx="32" cy="32" r="28" fill="none" strokeWidth="6" className="stroke-muted" />
                   <circle
-                    cx="32" cy="32" r="28" fill="none" strokeWidth="6"
+                    cx="32"
+                    cy="32"
+                    r="28"
+                    fill="none"
+                    strokeWidth="6"
+                    className="stroke-muted"
+                  />
+                  <circle
+                    cx="32"
+                    cy="32"
+                    r="28"
+                    fill="none"
+                    strokeWidth="6"
                     className="stroke-primary"
                     strokeDasharray={`${((dashboard?.occupancyRate ?? 0) / 100) * 175.93} 175.93`}
                     strokeLinecap="round"
                   />
                 </svg>
-                <span className="absolute text-sm font-bold text-foreground">{dashboard?.occupancyRate ?? 0}%</span>
+                <span className="absolute text-sm font-bold text-foreground">
+                  {dashboard?.occupancyRate ?? 0}%
+                </span>
               </div>
               <div>
-                <p className="text-2xl font-bold text-foreground">{dashboard?.occupancyRate ?? 0}%</p>
+                <p className="text-2xl font-bold text-foreground">
+                  {dashboard?.occupancyRate ?? 0}%
+                </p>
                 <p className="text-xs text-muted-foreground flex items-center gap-1">
                   <TrendingUp className="size-3 text-emerald-600" />
                   {occupancy?.occupiedRooms ?? 0}/{occupancy?.totalRooms ?? 0} habitaciones
@@ -220,7 +245,9 @@ export function DashboardView({ onNavigate }: { onNavigate: (view: string) => vo
           className="cursor-pointer hover:bg-muted/50 transition-colors"
         >
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Ingresos Diarios</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">
+              Ingresos Diarios
+            </CardTitle>
             <DollarSign className="size-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -241,15 +268,17 @@ export function DashboardView({ onNavigate }: { onNavigate: (view: string) => vo
           className="cursor-pointer hover:bg-muted/50 transition-colors"
         >
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Check-ins Pendientes</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">
+              Check-ins Pendientes
+            </CardTitle>
             <ClipboardList className="size-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold text-foreground">{pendingCheckins.length}</p>
             <div className="mt-2 flex flex-col gap-1">
               {pendingCheckins.slice(0, 3).map((r) => {
-                const guest = guestMap.get(r.guestId)
-                const room = roomMap.get(r.roomId)
+                const guest = guestMap.get(r.guestId);
+                const room = roomMap.get(r.roomId);
                 return (
                   <div key={r.id} className="flex items-center justify-between text-xs">
                     <span className="text-muted-foreground truncate">{guest?.name ?? "—"}</span>
@@ -257,7 +286,7 @@ export function DashboardView({ onNavigate }: { onNavigate: (view: string) => vo
                       Hab. {room?.number ?? "—"}
                     </Badge>
                   </div>
-                )
+                );
               })}
             </div>
           </CardContent>
@@ -269,20 +298,29 @@ export function DashboardView({ onNavigate }: { onNavigate: (view: string) => vo
           className="cursor-pointer hover:bg-muted/50 transition-colors"
         >
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Alertas de Inventario</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">
+              Alertas de Inventario
+            </CardTitle>
             <AlertTriangle className="size-4 text-destructive" aria-hidden="true" />
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold text-foreground">{dashboard?.lowStockProducts.length ?? 0}</p>
+            <p className="text-2xl font-bold text-foreground">
+              {dashboard?.lowStockProducts.length ?? 0}
+            </p>
             <div className="mt-2 flex flex-col gap-1.5">
               {(dashboard?.lowStockProducts ?? []).slice(0, 3).map((p) => (
                 <div key={p.id} className="flex items-center gap-2">
                   <div className="flex-1">
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-muted-foreground truncate">{p.name}</span>
-                      <span className="text-destructive font-medium shrink-0">{p.currentStock}/{p.minStock}</span>
+                      <span className="text-destructive font-medium shrink-0">
+                        {p.currentStock}/{p.minStock}
+                      </span>
                     </div>
-                    <Progress value={(p.currentStock / Math.max(p.minStock, 1)) * 100} className="mt-1 h-1.5" />
+                    <Progress
+                      value={(p.currentStock / Math.max(p.minStock, 1)) * 100}
+                      className="mt-1 h-1.5"
+                    />
                   </div>
                 </div>
               ))}
@@ -373,9 +411,7 @@ export function DashboardView({ onNavigate }: { onNavigate: (view: string) => vo
                   />
                   <ChartTooltip
                     content={
-                      <ChartTooltipContent
-                        formatter={(value) => formatCurrency(Number(value))}
-                      />
+                      <ChartTooltipContent formatter={(value) => formatCurrency(Number(value))} />
                     }
                   />
                   <Bar dataKey="ingresos" fill="var(--color-ingresos)" radius={[4, 4, 0, 0]} />
@@ -404,8 +440,8 @@ export function DashboardView({ onNavigate }: { onNavigate: (view: string) => vo
                 <p className="text-sm text-muted-foreground">No hay llegadas pendientes</p>
               )}
               {todayReservations.map((r) => {
-                const guest = guestMap.get(r.guestId)
-                const room = roomMap.get(r.roomId)
+                const guest = guestMap.get(r.guestId);
+                const room = roomMap.get(r.roomId);
                 return (
                   <div key={r.id} className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
@@ -413,7 +449,9 @@ export function DashboardView({ onNavigate }: { onNavigate: (view: string) => vo
                         {guest?.name.charAt(0).toUpperCase() ?? "?"}
                       </div>
                       <div className="min-w-0">
-                        <p className="text-sm font-medium text-foreground leading-tight truncate">{guest?.name ?? "—"}</p>
+                        <p className="text-sm font-medium text-foreground leading-tight truncate">
+                          {guest?.name ?? "—"}
+                        </p>
                         <p className="text-xs text-muted-foreground">Hab. {room?.number ?? "—"}</p>
                       </div>
                     </div>
@@ -424,9 +462,24 @@ export function DashboardView({ onNavigate }: { onNavigate: (view: string) => vo
                       onClick={() => handleCheckin(r.id)}
                     >
                       {checkingIn === r.id ? (
-                        <svg className="animate-spin h-3.5 w-3.5 mr-1" viewBox="0 0 24 24" fill="none">
-                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                        <svg
+                          className="animate-spin h-3.5 w-3.5 mr-1"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                        >
+                          <circle
+                            className="opacity-25"
+                            cx="12"
+                            cy="12"
+                            r="10"
+                            stroke="currentColor"
+                            strokeWidth="4"
+                          />
+                          <path
+                            className="opacity-75"
+                            fill="currentColor"
+                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                          />
                         </svg>
                       ) : (
                         <DoorOpen className="mr-1 size-3" />
@@ -434,7 +487,7 @@ export function DashboardView({ onNavigate }: { onNavigate: (view: string) => vo
                       Check-in
                     </Button>
                   </div>
-                )
+                );
               })}
               {actionError && <p className="text-xs text-destructive">{actionError}</p>}
             </CardContent>
@@ -465,5 +518,5 @@ export function DashboardView({ onNavigate }: { onNavigate: (view: string) => vo
         </div>
       </div>
     </div>
-  )
+  );
 }

@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import {
   LayoutDashboard,
@@ -16,7 +16,7 @@ import {
   ShieldAlert,
   Building2,
   UserPlus,
-} from "lucide-react"
+} from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -30,12 +30,8 @@ import {
   SidebarFooter,
   SidebarSeparator,
   SidebarRail,
-} from "@/components/ui/sidebar"
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible"
+} from "@/components/ui/sidebar";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
 const mainNav = [
   { title: "Panel de Control", icon: LayoutDashboard, id: "dashboard" },
@@ -43,28 +39,33 @@ const mainNav = [
   { title: "Huespedes y Reservas", icon: Users, id: "guests" },
   { title: "TPV Catering", icon: UtensilsCrossed, id: "pos" },
   { title: "Facturacion", icon: Receipt, id: "billing" },
-]
+];
 
 const adminTools = [
   { title: "Gestion de Habitaciones", icon: BedDouble, id: "rooms" },
   { title: "Crear Recepcionista", icon: UserPlus, id: "recepcionCreate" },
   { title: "Configuracion", icon: Settings, id: "settings" },
-]
+];
 
-const reports = [
-  { title: "Informes y KPIs", icon: BarChart3, id: "reports" },
-]
+const reports = [{ title: "Informes y KPIs", icon: BarChart3, id: "reports" }];
 
 interface AppSidebarProps {
-  activeView: string
-  onNavigate: (view: string) => void
-  userName?: string
-  userEmail?: string
-  userRole?: string
-  onLogout?: () => void
+  activeView: string;
+  onNavigate: (view: string) => void;
+  userName?: string;
+  userEmail?: string;
+  userRole?: string;
+  onLogout?: () => void;
 }
 
-export function AppSidebar({ activeView, onNavigate, userName, userEmail, userRole, onLogout }: AppSidebarProps) {
+export function AppSidebar({
+  activeView,
+  onNavigate,
+  userName,
+  userEmail,
+  userRole,
+  onLogout,
+}: AppSidebarProps) {
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="px-3 py-4">
@@ -121,7 +122,7 @@ export function AppSidebar({ activeView, onNavigate, userName, userEmail, userRo
                       <SidebarMenuItem key={item.id}>
                         <SidebarMenuButton
                           isActive={activeView === item.id}
-                        aria-current={activeView === item.id ? "page" : undefined}
+                          aria-current={activeView === item.id ? "page" : undefined}
                           onClick={() => onNavigate(item.id)}
                           tooltip={item.title}
                         >
@@ -204,7 +205,7 @@ export function AppSidebar({ activeView, onNavigate, userName, userEmail, userRo
                       <SidebarMenuItem key={item.id}>
                         <SidebarMenuButton
                           isActive={activeView === item.id}
-                        aria-current={activeView === item.id ? "page" : undefined}
+                          aria-current={activeView === item.id ? "page" : undefined}
                           onClick={() => onNavigate(item.id)}
                           tooltip={item.title}
                         >
@@ -258,5 +259,5 @@ export function AppSidebar({ activeView, onNavigate, userName, userEmail, userRo
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>
-  )
+  );
 }

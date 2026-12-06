@@ -7,7 +7,11 @@
     "dev:api": "pnpm --filter @hotel/backend dev",
     "build": "pnpm --filter @hotel/frontend build",
     "build:api": "pnpm --filter @hotel/backend build",
-    "lint": "pnpm --filter @hotel/frontend lint",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "format": "oxfmt --write .",
+    "format:check": "oxfmt --check .",
+    "check": "pnpm run lint && pnpm run format:check",
     "test": "pnpm --filter @hotel/frontend test",
     "test:api": "pnpm --filter @hotel/backend test",
     "test:watch": "pnpm --filter @hotel/frontend test:watch"
@@ -15,5 +19,9 @@
   "dependencies": {
     "@neon/config": "^1.13.0",
     "@neon/env": "^2.1.0"
+  },
+  "devDependencies": {
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0"
   }
 }

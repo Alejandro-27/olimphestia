@@ -1,20 +1,20 @@
-import { formatCurrency } from "@/lib/utils"
-import type { BusinessSettings } from "@/lib/types"
+import { formatCurrency } from "@/lib/utils";
+import type { BusinessSettings } from "@/lib/types";
 
 export interface ReportsPrintDocProps {
-  hotelName: string
-  periodLabel: string
-  generatedAt: string
-  userName?: string
-  totalRevenue: number
-  totalExpenses: number
-  netProfit: number
-  avgOccupancy: number
-  occupiedRooms: number
-  totalRooms: number
-  revPerRoom: number
-  monthly: { month: string; ingresos: number; gastos: number }[]
-  business?: Partial<BusinessSettings>
+  hotelName: string;
+  periodLabel: string;
+  generatedAt: string;
+  userName?: string;
+  totalRevenue: number;
+  totalExpenses: number;
+  netProfit: number;
+  avgOccupancy: number;
+  occupiedRooms: number;
+  totalRooms: number;
+  revPerRoom: number;
+  monthly: { month: string; ingresos: number; gastos: number }[];
+  business?: Partial<BusinessSettings>;
 }
 
 function KpiItem({ label, value }: { label: string; value: string }) {
@@ -23,7 +23,7 @@ function KpiItem({ label, value }: { label: string; value: string }) {
       <p className="text-[11px] font-medium uppercase tracking-wide text-gray-500">{label}</p>
       <p className="mt-1 text-lg font-bold text-gray-900">{value}</p>
     </div>
-  )
+  );
 }
 
 export function ReportsPrintDoc({
@@ -83,7 +83,9 @@ export function ReportsPrintDoc({
                 <td className="py-2 pr-4">{m.month}</td>
                 <td className="py-2 pr-4 text-right">{formatCurrency(m.ingresos)}</td>
                 <td className="py-2 pr-4 text-right">{formatCurrency(m.gastos)}</td>
-                <td className="py-2 text-right font-medium">{formatCurrency(m.ingresos - m.gastos)}</td>
+                <td className="py-2 text-right font-medium">
+                  {formatCurrency(m.ingresos - m.gastos)}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -107,5 +109,5 @@ export function ReportsPrintDoc({
         <p className="mt-1">Documento generado por HotelManager PMS</p>
       </footer>
     </div>
-  )
+  );
 }

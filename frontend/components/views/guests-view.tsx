@@ -1,12 +1,12 @@
-"use client"
+"use client";
 
-import { useState, useCallback, useEffect, useMemo } from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { useState, useCallback, useEffect, useMemo } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Table,
   TableBody,
@@ -14,7 +14,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table"
+} from "@/components/ui/table";
 import {
   Dialog,
   DialogContent,
@@ -22,14 +22,14 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from "@/components/ui/dialog"
+} from "@/components/ui/dialog";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
+} from "@/components/ui/select";
 import {
   Search,
   Plus,
@@ -39,140 +39,143 @@ import {
   AlertCircle,
   RefreshCw,
   XCircle,
-} from "lucide-react"
-import { api } from "@/lib/api"
-import { BookingWizard } from "@/components/views/booking-wizard"
-import type { Guest, Reservation, Room, ReservationStatus } from "@/lib/types"
-import { applyDialPrefix } from "@/lib/countries"
-import { CountryCombobox } from "@/components/country-combobox"
+} from "lucide-react";
+import { api } from "@/lib/api";
+import { BookingWizard } from "@/components/views/booking-wizard";
+import type { Guest, Reservation, Room, ReservationStatus } from "@/lib/types";
+import { applyDialPrefix } from "@/lib/countries";
+import { CountryCombobox } from "@/components/country-combobox";
 
-const statusStyles: Record<ReservationStatus, { label: string; variant: "default" | "secondary" | "outline" | "destructive" }> = {
+const statusStyles: Record<
+  ReservationStatus,
+  { label: string; variant: "default" | "secondary" | "outline" | "destructive" }
+> = {
   confirmada: { label: "Confirmada", variant: "secondary" },
   checkin: { label: "Check-in", variant: "default" },
   checkout: { label: "Check-out", variant: "outline" },
   cancelada: { label: "Cancelada", variant: "destructive" },
-}
+};
 
 export function GuestsView() {
-  const [allGuests, setAllGuests] = useState<Guest[]>([])
-  const [guestsData, setGuestsData] = useState<Guest[]>([])
-  const [reservationsData, setReservationsData] = useState<Reservation[]>([])
-  const [roomsData, setRoomsData] = useState<Room[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [searching, setSearching] = useState(false)
+  const [allGuests, setAllGuests] = useState<Guest[]>([]);
+  const [guestsData, setGuestsData] = useState<Guest[]>([]);
+  const [reservationsData, setReservationsData] = useState<Reservation[]>([]);
+  const [roomsData, setRoomsData] = useState<Room[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [searching, setSearching] = useState(false);
 
-  const [search, setSearch] = useState("")
-  const [filterCountry, setFilterCountry] = useState("all")
+  const [search, setSearch] = useState("");
+  const [filterCountry, setFilterCountry] = useState("all");
 
-  const [editGuest, setEditGuest] = useState<Guest | null>(null)
-  const [savingEdit, setSavingEdit] = useState(false)
-  const [editError, setEditError] = useState<string | null>(null)
+  const [editGuest, setEditGuest] = useState<Guest | null>(null);
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
 
-  const [bookingOpen, setBookingOpen] = useState(false)
-  const [actionError, setActionError] = useState<string | null>(null)
+  const [bookingOpen, setBookingOpen] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const fetchData = useCallback(async () => {
-    setLoading(true)
-    setError(null)
+    setLoading(true);
+    setError(null);
     try {
       const [g, r, rm] = await Promise.all([
         api.guests.get(),
         api.reservations.get(),
         api.rooms.get(),
-      ])
-      setAllGuests(g)
-      setGuestsData(g)
-      setReservationsData(r)
-      setRoomsData(rm)
+      ]);
+      setAllGuests(g);
+      setGuestsData(g);
+      setReservationsData(r);
+      setRoomsData(rm);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al cargar los huespedes")
+      setError(err instanceof Error ? err.message : "Error al cargar los huespedes");
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }, [])
+  }, []);
 
   useEffect(() => {
-    fetchData()
-  }, [fetchData])
+    fetchData();
+  }, [fetchData]);
 
   useEffect(() => {
-    const term = search.trim()
+    const term = search.trim();
     if (term.length < 2) {
-      setGuestsData(allGuests)
-      setSearching(false)
-      return
+      setGuestsData(allGuests);
+      setSearching(false);
+      return;
     }
-    setSearching(true)
+    setSearching(true);
     const handler = setTimeout(() => {
       api.guests
         .get(term)
         .then((results) => {
-          setGuestsData(results)
-          setSearching(false)
+          setGuestsData(results);
+          setSearching(false);
         })
-        .catch(() => setSearching(false))
-    }, 300)
-    return () => clearTimeout(handler)
-  }, [search, allGuests])
+        .catch(() => setSearching(false));
+    }, 300);
+    return () => clearTimeout(handler);
+  }, [search, allGuests]);
 
   const countries = useMemo(() => {
-    return [...new Set(allGuests.map((g) => g.country))].sort()
-  }, [allGuests])
+    return [...new Set(allGuests.map((g) => g.country))].sort();
+  }, [allGuests]);
 
   const filteredGuests = useMemo(() => {
     return guestsData.filter((g) => {
       const matchSearch =
         g.name.toLowerCase().includes(search.toLowerCase()) ||
-        g.document.toLowerCase().includes(search.toLowerCase())
-      const matchCountry = filterCountry === "all" || g.country === filterCountry
-      return matchSearch && matchCountry
-    })
-  }, [guestsData, search, filterCountry])
+        g.document.toLowerCase().includes(search.toLowerCase());
+      const matchCountry = filterCountry === "all" || g.country === filterCountry;
+      return matchSearch && matchCountry;
+    });
+  }, [guestsData, search, filterCountry]);
 
   const guestReservations = useMemo(() => {
-    const map: Record<string, Reservation[]> = {}
+    const map: Record<string, Reservation[]> = {};
     reservationsData.forEach((r) => {
-      if (!map[r.guestId]) map[r.guestId] = []
-      map[r.guestId].push(r)
-    })
-    return map
-  }, [reservationsData])
+      if (!map[r.guestId]) map[r.guestId] = [];
+      map[r.guestId].push(r);
+    });
+    return map;
+  }, [reservationsData]);
 
   async function handleCheckin(id: string) {
-    setActionError(null)
+    setActionError(null);
     try {
-      await api.reservations.checkin(id)
-      fetchData()
+      await api.reservations.checkin(id);
+      fetchData();
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : "Error en check-in")
+      setActionError(err instanceof Error ? err.message : "Error en check-in");
     }
   }
 
   async function handleCheckout(id: string) {
-    setActionError(null)
+    setActionError(null);
     try {
-      await api.reservations.checkout(id)
-      fetchData()
+      await api.reservations.checkout(id);
+      fetchData();
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : "Error en check-out")
+      setActionError(err instanceof Error ? err.message : "Error en check-out");
     }
   }
 
   async function handleCancelReservation(id: string) {
-    setActionError(null)
+    setActionError(null);
     try {
-      await api.reservations.cancel(id)
-      fetchData()
+      await api.reservations.cancel(id);
+      fetchData();
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : "Error al cancelar la reserva")
+      setActionError(err instanceof Error ? err.message : "Error al cancelar la reserva");
     }
   }
 
   async function handleSaveEdit() {
-    if (!editGuest) return
-    setSavingEdit(true)
-    setEditError(null)
+    if (!editGuest) return;
+    setSavingEdit(true);
+    setEditError(null);
     try {
       await api.guests.update(editGuest.id, {
         name: editGuest.name,
@@ -180,26 +183,28 @@ export function GuestsView() {
         country: editGuest.country,
         email: editGuest.email,
         phone: editGuest.phone,
-      })
-      setEditGuest(null)
-      fetchData()
+      });
+      setEditGuest(null);
+      fetchData();
     } catch (err) {
-      setEditError(err instanceof Error ? err.message : "Error al actualizar el huesped")
+      setEditError(err instanceof Error ? err.message : "Error al actualizar el huesped");
     } finally {
-      setSavingEdit(false)
+      setSavingEdit(false);
     }
   }
 
   function openNewBooking() {
-    setActionError(null)
-    setBookingOpen(true)
+    setActionError(null);
+    setBookingOpen(true);
   }
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">Huespedes y Reservas</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">
+            Huespedes y Reservas
+          </h1>
           <p className="text-muted-foreground text-sm">Gestiona los huespedes y sus reservas</p>
         </div>
         <Button onClick={openNewBooking}>
@@ -235,7 +240,9 @@ export function GuestsView() {
               <SelectContent>
                 <SelectItem value="all">Todos los paises</SelectItem>
                 {countries.map((c) => (
-                  <SelectItem key={c} value={c}>{c}</SelectItem>
+                  <SelectItem key={c} value={c}>
+                    {c}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -275,9 +282,24 @@ export function GuestsView() {
               <CardTitle className="flex items-center gap-2 text-foreground">
                 Huespedes ({filteredGuests.length})
                 {searching && (
-                  <svg className="animate-spin h-4 w-4 text-muted-foreground" viewBox="0 0 24 24" fill="none">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                  <svg
+                    className="animate-spin h-4 w-4 text-muted-foreground"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                  >
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    />
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                    />
                   </svg>
                 )}
               </CardTitle>
@@ -296,13 +318,15 @@ export function GuestsView() {
                 </TableHeader>
                 <TableBody>
                   {filteredGuests.map((guest) => {
-                    const gRes = guestReservations[guest.id] || []
-                    const activeRes = gRes.find((r) => r.status === "checkin")
-                    const pendingRes = gRes.find((r) => r.status === "confirmada")
+                    const gRes = guestReservations[guest.id] || [];
+                    const activeRes = gRes.find((r) => r.status === "checkin");
+                    const pendingRes = gRes.find((r) => r.status === "confirmada");
                     return (
                       <TableRow key={guest.id}>
                         <TableCell className="font-medium text-foreground">{guest.name}</TableCell>
-                        <TableCell className="font-mono text-sm text-muted-foreground">{guest.document}</TableCell>
+                        <TableCell className="font-mono text-sm text-muted-foreground">
+                          {guest.document}
+                        </TableCell>
                         <TableCell>
                           <Badge variant="outline">{guest.country}</Badge>
                         </TableCell>
@@ -310,7 +334,11 @@ export function GuestsView() {
                         <TableCell>
                           <div className="flex gap-1">
                             {gRes.map((r) => (
-                              <Badge key={r.id} variant={statusStyles[r.status].variant} className="text-[10px]">
+                              <Badge
+                                key={r.id}
+                                variant={statusStyles[r.status].variant}
+                                className="text-[10px]"
+                              >
                                 {statusStyles[r.status].label}
                               </Badge>
                             ))}
@@ -353,8 +381,8 @@ export function GuestsView() {
                               variant="ghost"
                               size="icon"
                               onClick={() => {
-                                setEditGuest(guest)
-                                setEditError(null)
+                                setEditGuest(guest);
+                                setEditError(null);
                               }}
                             >
                               <Pencil className="size-4" />
@@ -363,7 +391,7 @@ export function GuestsView() {
                           </div>
                         </TableCell>
                       </TableRow>
-                    )
+                    );
                   })}
                 </TableBody>
               </Table>
@@ -410,7 +438,7 @@ export function GuestsView() {
                               country: country.code,
                               phone: applyDialPrefix(guest.phone, country.dial),
                             }
-                          : guest
+                          : guest,
                       )
                     }
                   />
@@ -440,7 +468,9 @@ export function GuestsView() {
             </div>
           )}
           <DialogFooter>
-            <Button variant="outline" onClick={() => setEditGuest(null)}>Cancelar</Button>
+            <Button variant="outline" onClick={() => setEditGuest(null)}>
+              Cancelar
+            </Button>
             <Button onClick={handleSaveEdit} disabled={savingEdit}>
               {savingEdit ? "Guardando..." : "Guardar cambios"}
             </Button>
@@ -458,5 +488,5 @@ export function GuestsView() {
         onError={setActionError}
       />
     </div>
-  )
+  );
 }
