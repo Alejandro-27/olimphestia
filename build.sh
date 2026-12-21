@@ -7,5 +7,5 @@ pnpm install --no-frozen-lockfile
 
 echo "=== Construyendo el proyecto ==="
 pnpm build
-
+ 
 echo "=== Build completado ==="
