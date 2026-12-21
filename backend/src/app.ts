@@ -62,7 +62,8 @@ export function buildApp() {
 
   app.addHook("onRequest", async (req, reply) => {
     const origin = normalizeOrigin(req.headers.origin);
-    const isStateChanging = ["POST", "PUT", "PATCH", "DELETE"].includes(req.method);
+    const isStateChanging =
+      ["POST", "PUT", "PATCH", "DELETE"].includes(req.method) && req.method !== "OPTIONS";
 
     // Sin Origin (clientes no-browser) se permite; un navegador cross-site
     // siempre lo envía, y Sec-Fetch-Site cubre el resto.
@@ -98,7 +99,7 @@ export function buildApp() {
         return;
       }
 
-      cb(new Error("Not allowed by CORS"), false);
+      cb(null, false);
     },
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
