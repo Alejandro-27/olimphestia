@@ -23,5 +23,6 @@
   "devDependencies": {
     "oxfmt": "^0.81.0",
     "oxlint": "^1.96.0"
-  }
+  },
+  "packageManager": "pnpm@12.4.0"
 }
