@@ -501,7 +501,17 @@ export interface TenantStats {
 }
 
 async function loadSystemOverview(): Promise<SystemOverview> {
-  const [tenantCount, userCount, activeUserCount, pendingUserCount] = await Promise.all([
+  const [
+    [tenantCount],
+    [userCount],
+    [activeUserCount],
+    [pendingUserCount],
+    [roomCount],
+    [occupiedRoomCount],
+    [reservationCount],
+    [activeReservationCount],
+    [salesResult],
+  ] = await Promise.all([
     db.select({ count: sql<number>`count(*)` }).from(tenants),
     db.select({ count: sql<number>`count(*)` }).from(users),
     db
@@ -512,40 +522,33 @@ async function loadSystemOverview(): Promise<SystemOverview> {
       .select({ count: sql<number>`count(*)` })
       .from(users)
       .where(eq(users.status, "pendiente")),
-  ]);
-
-  const [roomCount, occupiedRoomCount] = await Promise.all([
     db.select({ count: sql<number>`count(*)` }).from(rooms),
     db
       .select({ count: sql<number>`count(*)` })
       .from(rooms)
       .where(eq(rooms.status, "ocupada")),
-  ]);
-
-  const [reservationCount, activeReservationCount] = await Promise.all([
     db.select({ count: sql<number>`count(*)` }).from(reservations),
     db
       .select({ count: sql<number>`count(*)` })
       .from(reservations)
       .where(eq(reservations.status, "checkin")),
+    db
+      .select({
+        totalSales: sql<number>`count(*)`,
+        totalRevenue: sql<number>`coalesce(sum(${sales.total}), 0)`,
+      })
+      .from(sales),
   ]);
 
-  const [salesResult] = await db
-    .select({
-      totalSales: sql<number>`count(*)`,
-      totalRevenue: sql<number>`coalesce(sum(${sales.total}), 0)`,
-    })
-    .from(sales);
-
   return {
-    totalTenants: Number(tenantCount[0]?.count ?? 0),
-    totalUsers: Number(userCount[0]?.count ?? 0),
-    activeUsers: Number(activeUserCount[0]?.count ?? 0),
-    pendingUsers: Number(pendingUserCount[0]?.count ?? 0),
-    totalRooms: Number(roomCount[0]?.count ?? 0),
-    occupiedRooms: Number(occupiedRoomCount[0]?.count ?? 0),
-    totalReservations: Number(reservationCount[0]?.count ?? 0),
-    activeReservations: Number(activeReservationCount[0]?.count ?? 0),
+    totalTenants: Number(tenantCount?.count ?? 0),
+    totalUsers: Number(userCount?.count ?? 0),
+    activeUsers: Number(activeUserCount?.count ?? 0),
+    pendingUsers: Number(pendingUserCount?.count ?? 0),
+    totalRooms: Number(roomCount?.count ?? 0),
+    occupiedRooms: Number(occupiedRoomCount?.count ?? 0),
+    totalReservations: Number(reservationCount?.count ?? 0),
+    activeReservations: Number(activeReservationCount?.count ?? 0),
     totalSales: Number(salesResult?.totalSales ?? 0),
     totalRevenue: Number(salesResult?.totalRevenue ?? 0),
   };

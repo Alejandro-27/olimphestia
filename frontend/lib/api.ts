@@ -148,7 +148,18 @@ const publicEndpoints = new Set([
   "/api/auth/refresh",
 ]);
 
-const GET_CACHE_TTL = 10_000;
+// GET cache TTL by resource: catalog/settings change rarely (30s); transactional
+// data (reservations/sales/invoices) stays at 10s so the UI remains fresh.
+const GET_CACHE_TTL_DEFAULT = 10_000;
+const GET_CACHE_TTL_LONG = 30_000;
+const LONG_CACHE_PREFIXES = ["/api/rooms", "/api/guests", "/api/products", "/api/settings"];
+
+function getCacheTtl(endpoint: string): number {
+  return LONG_CACHE_PREFIXES.some((prefix) => endpoint.startsWith(prefix))
+    ? GET_CACHE_TTL_LONG
+    : GET_CACHE_TTL_DEFAULT;
+}
+
 const getCache = new Map<string, { at: number; data: unknown }>();
 const inflightGets = new Map<string, Promise<unknown>>();
 
@@ -212,7 +223,7 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
 
   if (cacheable) {
     const hit = getCache.get(endpoint);
-    if (hit && Date.now() - hit.at < GET_CACHE_TTL) return hit.data as T;
+    if (hit && Date.now() - hit.at < getCacheTtl(endpoint)) return hit.data as T;
     const pending = inflightGets.get(endpoint);
     if (pending) return pending as Promise<T>;
   }

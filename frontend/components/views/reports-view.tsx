@@ -52,13 +52,7 @@ import {
   Printer,
   Trash2,
 } from "lucide-react";
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  type ChartConfig,
-} from "@/components/ui/chart";
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Pie, PieChart, Cell } from "recharts";
+import dynamic from "next/dynamic";
 import { api, type FinancialReport, type OccupancyReport } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import type {
@@ -126,29 +120,24 @@ function monthlyFromInvoices(
   return result;
 }
 
-const revenueConfig = {
-  ingresos: { label: "Ingresos", color: "var(--chart-1)" },
-  gastos: { label: "Gastos", color: "var(--chart-2)" },
-} satisfies ChartConfig;
+const chartLoading = () => <Skeleton className="h-[280px] w-full" />;
 
-const statusConfig = {
-  libre: { label: "Libre", color: "var(--chart-2)" },
-  ocupada: { label: "Ocupada", color: "var(--chart-1)" },
-  mantenimiento: { label: "Mantenimiento", color: "var(--chart-3)" },
-  limpieza: { label: "Limpieza", color: "var(--chart-4)" },
-} satisfies ChartConfig;
-
-const salesConfig = {
-  amount: { label: "Ventas", color: "var(--chart-3)" },
-} satisfies ChartConfig;
-
-const pieConfig = {
-  desayunos: { label: "Desayunos", color: "var(--chart-1)" },
-  almuerzos: { label: "Almuerzos", color: "var(--chart-4)" },
-  cenas: { label: "Cenas", color: "var(--chart-5)" },
-  snacks: { label: "Snacks", color: "var(--chart-2)" },
-  bebidas: { label: "Bebidas", color: "var(--chart-3)" },
-} satisfies ChartConfig;
+const RevenueChart = dynamic(() => import("./reports-charts").then((m) => m.RevenueChart), {
+  ssr: false,
+  loading: chartLoading,
+});
+const OccupancyStatusChart = dynamic(
+  () => import("./reports-charts").then((m) => m.OccupancyStatusChart),
+  { ssr: false, loading: chartLoading },
+);
+const CateringCategoryChart = dynamic(
+  () => import("./reports-charts").then((m) => m.CateringCategoryChart),
+  { ssr: false, loading: chartLoading },
+);
+const DailySalesChart = dynamic(() => import("./reports-charts").then((m) => m.DailySalesChart), {
+  ssr: false,
+  loading: chartLoading,
+});
 
 const cateringCategories = ["desayunos", "almuerzos", "cenas", "snacks", "bebidas"] as const;
 const cateringColors: Record<string, string> = {
@@ -626,31 +615,7 @@ export function ReportsView() {
                     <CardDescription>Comparativa mensual de finanzas</CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <ChartContainer config={revenueConfig} className="h-[280px] w-full">
-                      <BarChart data={monthlyRevenue} barGap={4}>
-                        <CartesianGrid vertical={false} strokeDasharray="3 3" />
-                        <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
-                        <YAxis
-                          tickLine={false}
-                          axisLine={false}
-                          tickMargin={8}
-                          tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`}
-                        />
-                        <ChartTooltip
-                          content={
-                            <ChartTooltipContent
-                              formatter={(value) => formatCurrency(Number(value))}
-                            />
-                          }
-                        />
-                        <Bar
-                          dataKey="ingresos"
-                          fill="var(--color-ingresos)"
-                          radius={[4, 4, 0, 0]}
-                        />
-                        <Bar dataKey="gastos" fill="var(--color-gastos)" radius={[4, 4, 0, 0]} />
-                      </BarChart>
-                    </ChartContainer>
+                    <RevenueChart data={monthlyRevenue} />
                   </CardContent>
                 </Card>
 
@@ -852,19 +817,7 @@ export function ReportsView() {
                 <CardDescription>Distribucion actual de la flota</CardDescription>
               </CardHeader>
               <CardContent>
-                <ChartContainer config={statusConfig} className="h-[280px] w-full">
-                  <BarChart data={occupancyByStatus}>
-                    <CartesianGrid vertical={false} strokeDasharray="3 3" />
-                    <XAxis dataKey="name" tickLine={false} axisLine={false} tickMargin={8} />
-                    <YAxis tickLine={false} axisLine={false} tickMargin={8} allowDecimals={false} />
-                    <ChartTooltip content={<ChartTooltipContent />} />
-                    <Bar dataKey="count" radius={[4, 4, 0, 0]}>
-                      {occupancyByStatus.map((entry, idx) => (
-                        <Cell key={idx} fill={entry.fill} />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ChartContainer>
+                <OccupancyStatusChart data={occupancyByStatus} />
               </CardContent>
             </Card>
           </div>
@@ -937,29 +890,7 @@ export function ReportsView() {
                 <CardDescription>Distribucion de ingresos de catering</CardDescription>
               </CardHeader>
               <CardContent className="flex items-center justify-center">
-                <ChartContainer config={pieConfig} className="h-[280px] w-full max-w-[300px]">
-                  <PieChart>
-                    <ChartTooltip
-                      content={
-                        <ChartTooltipContent formatter={(value) => formatCurrency(Number(value))} />
-                      }
-                    />
-                    <Pie
-                      data={cateringByCategory}
-                      dataKey="value"
-                      nameKey="name"
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={60}
-                      outerRadius={100}
-                      strokeWidth={2}
-                    >
-                      {cateringByCategory.map((entry, index) => (
-                        <Cell key={index} fill={entry.fill} />
-                      ))}
-                    </Pie>
-                  </PieChart>
-                </ChartContainer>
+                <CateringCategoryChart data={cateringByCategory} />
               </CardContent>
               <CardContent className="pt-0">
                 <div className="flex flex-col gap-2">
@@ -987,24 +918,7 @@ export function ReportsView() {
                 <CardDescription>Volumen de ventas acumulado por dia</CardDescription>
               </CardHeader>
               <CardContent>
-                <ChartContainer config={salesConfig} className="h-[280px] w-full">
-                  <BarChart data={dailySales}>
-                    <CartesianGrid vertical={false} strokeDasharray="3 3" />
-                    <XAxis dataKey="day" tickLine={false} axisLine={false} tickMargin={8} />
-                    <YAxis
-                      tickLine={false}
-                      axisLine={false}
-                      tickMargin={8}
-                      tickFormatter={(v) => formatCurrency(v)}
-                    />
-                    <ChartTooltip
-                      content={
-                        <ChartTooltipContent formatter={(value) => formatCurrency(Number(value))} />
-                      }
-                    />
-                    <Bar dataKey="amount" fill="var(--color-amount)" radius={[4, 4, 0, 0]} />
-                  </BarChart>
-                </ChartContainer>
+                <DailySalesChart data={dailySales} />
               </CardContent>
             </Card>
           </div>

@@ -24,24 +24,12 @@ import { api, type DashboardReport, type OccupancyReport, type FinancialReport }
 import { useAuth } from "@/lib/auth-context";
 import type { Guest, Room, Product } from "@/lib/types";
 import { formatCurrency } from "@/lib/utils";
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  type ChartConfig,
-} from "@/components/ui/chart";
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import dynamic from "next/dynamic";
 
-const chartConfig = {
-  ingresos: {
-    label: "Ingresos",
-    color: "var(--chart-1)",
-  },
-  gastos: {
-    label: "Gastos",
-    color: "var(--chart-2)",
-  },
-} satisfies ChartConfig;
+const DashboardRevenueChart = dynamic(
+  () => import("./dashboard-revenue-chart").then((m) => m.DashboardRevenueChart),
+  { ssr: false, loading: () => <Skeleton className="h-[350px] w-full" /> },
+);
 
 export function DashboardView({ onNavigate }: { onNavigate: (view: string) => void }) {
   const { user } = useAuth();
@@ -399,25 +387,7 @@ export function DashboardView({ onNavigate }: { onNavigate: (view: string) => vo
           </CardHeader>
           <CardContent>
             {monthlyRevenueData.length > 0 ? (
-              <ChartContainer config={chartConfig} className="h-[350px] w-full">
-                <BarChart data={monthlyRevenueData} barGap={4}>
-                  <CartesianGrid vertical={false} strokeDasharray="3 3" />
-                  <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
-                  <YAxis
-                    tickLine={false}
-                    axisLine={false}
-                    tickMargin={8}
-                    tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`}
-                  />
-                  <ChartTooltip
-                    content={
-                      <ChartTooltipContent formatter={(value) => formatCurrency(Number(value))} />
-                    }
-                  />
-                  <Bar dataKey="ingresos" fill="var(--color-ingresos)" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="gastos" fill="var(--color-gastos)" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ChartContainer>
+              <DashboardRevenueChart data={monthlyRevenueData} />
             ) : (
               <div className="flex h-[350px] items-center justify-center text-sm text-muted-foreground">
                 Sin datos financieros disponibles

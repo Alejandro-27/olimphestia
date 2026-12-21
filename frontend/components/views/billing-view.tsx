@@ -55,7 +55,12 @@ import { formatCurrency, cashChange } from "@/lib/utils";
 import { NumericInput } from "@/components/ui/numeric-input";
 import { InvoiceVoucher } from "@/components/invoice-voucher";
 import { invoiceStatusConfig } from "@/lib/constants";
-import { MercadoPagoBrick } from "@/components/mercadopago-brick";
+import dynamic from "next/dynamic";
+
+const MercadoPagoBrick = dynamic(
+  () => import("@/components/mercadopago-brick").then((m) => m.MercadoPagoBrick),
+  { ssr: false, loading: () => <Skeleton className="h-[500px] w-full" /> },
+);
 
 const EMPTY_BUSINESS: BusinessSettings = {
   legalName: "",
