@@ -22,7 +22,7 @@ export default function ReembolsosPage() {
       <section className="flex flex-col gap-2">
         <h2 className="text-xl font-semibold text-foreground">1. Alcance</h2>
         <p className="text-foreground">
-          Esta politica se aplica a las reservas realizadas a traves del sistema HotelManager PMS.
+          Esta politica se aplica a las reservas realizadas a traves del sistema olimphestia PMS.
           Los terminos concretos deben figurar en la confirmacion de reserva entregada al huesped.
         </p>
       </section>

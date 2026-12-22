@@ -2,7 +2,7 @@ import { legalMetadata } from "@/lib/seo";
 
 export const metadata = legalMetadata(
   "Terminos y condiciones",
-  "Condiciones de uso del sistema HotelManager PMS y sus funcionalidades.",
+  "Condiciones de uso del sistema olimphestia PMS y sus funcionalidades.",
   "/legal/terminos",
 );
 
@@ -22,7 +22,7 @@ export default function TerminosPage() {
       <section className="flex flex-col gap-2">
         <h2 className="text-xl font-semibold text-foreground">1. Objeto</h2>
         <p className="text-foreground">
-          Estos terminos regulan el uso del sistema HotelManager PMS y POS por parte de los usuarios
+          Estos terminos regulan el uso del sistema olimphestia PMS y POS por parte de los usuarios
           autorizados del establecimiento hotelero.
         </p>
       </section>
@@ -59,7 +59,7 @@ export default function TerminosPage() {
       <section className="flex flex-col gap-2">
         <h2 className="text-xl font-semibold text-foreground">5. Propiedad intelectual</h2>
         <p className="text-foreground">
-          HotelManager es una aplicacion interna para la gestion del establecimiento. El codigo, el
+          olimphestia es una aplicacion interna para la gestion del establecimiento. El codigo, el
           diseno y la documentacion son propiedad de sus titulares o se encuentran licenciados para
           su uso interno. No esta autorizado su uso, reproduccion o distribucion fuera del ambito
           autorizado.

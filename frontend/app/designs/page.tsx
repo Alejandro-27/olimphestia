@@ -52,7 +52,7 @@ export default function DesignsPage() {
       <div className="mx-auto max-w-6xl">
         <div className="mb-8">
           <h1 className="text-3xl font-bold tracking-tight text-foreground">
-            Mockups - HotelManager PMS & POS
+            Mockups - olimphestia
           </h1>
           <p className="text-muted-foreground mt-2">
             12 pantallas de diseno completo del sistema de gestion hotelera. Haz clic en cada imagen

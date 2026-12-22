@@ -9,7 +9,7 @@ export function LoadingScreen() {
         <Building2 className="h-6 w-6" />
       </div>
       <div className="flex flex-col items-center gap-2">
-        <div className="text-lg font-semibold text-foreground">HotelManager</div>
+        <div className="text-lg font-semibold text-foreground">olimphestia</div>
         <div className="h-1 w-32 overflow-hidden rounded-full bg-muted">
           <div className="h-full w-1/2 animate-[loading_1s_ease-in-out_infinite] rounded-full bg-primary" />
         </div>

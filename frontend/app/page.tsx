@@ -177,7 +177,7 @@ export default function Page() {
 
           <footer className="mt-8 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 border-t pt-4 text-xs text-muted-foreground">
             <span>
-              &copy; {new Date().getFullYear()} {user.tenantName?.trim() || "HotelManager"}
+              &copy; {new Date().getFullYear()} {user.tenantName?.trim() || "olimphestia"}
             </span>
             <Link href="/legal/privacidad" className="hover:text-foreground hover:underline">
               Privacidad

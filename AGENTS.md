@@ -1,4 +1,4 @@
-# AGENTS.md — HotelManager PMS & POS
+# AGENTS.md — olimphestia
 
 > **Leer `memory.md` al inicio de cada sesión** (estado dinámico: pendientes, decisiones, log). Si algo cambia durante la sesión, actualizar `memory.md` al final.
 

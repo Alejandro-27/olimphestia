@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://olimphestia.pages.dev";
-export const SITE_NAME = "HotelManager";
+export const SITE_NAME = "olimphestia";
 
 export function legalMetadata(title: string, description: string, path: string): Metadata {
   return {
@@ -21,7 +21,7 @@ export function legalMetadata(title: string, description: string, path: string):
           url: "/og-image.png",
           width: 1200,
           height: 630,
-          alt: "HotelManager - PMS & POS",
+          alt: "olimphestia",
         },
       ],
     },

@@ -30,9 +30,9 @@ export function InvoiceVoucher({
         <div className="voucher-logo">
           <div className="voucher-logo-icon">H</div>
           <div>
-            <h1 className="voucher-hotel-name">{business.legalName || "HotelManager"}</h1>
+            <h1 className="voucher-hotel-name">{business.legalName || "olimphestia"}</h1>
             <p className="voucher-hotel-sub">
-              {business.taxId ? `NIF/RUC: ${business.taxId}` : "PMS & POS"}
+              {business.taxId ? `NIF/RUC: ${business.taxId}` : "Sistema de Gestión"}
             </p>
           </div>
         </div>
@@ -130,7 +130,7 @@ export function InvoiceVoucher({
 
       <div className="voucher-footer">
         <p>Gracias por su preferencia</p>
-        <p className="voucher-small">HotelManager — Sistema de Gestion Hotelera</p>
+        <p className="voucher-small">olimphestia — Sistema de Gestion Hotelera</p>
         <p className="voucher-small">Documento generado el {invoice.date}</p>
       </div>
     </div>

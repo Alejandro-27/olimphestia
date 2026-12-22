@@ -106,7 +106,7 @@ export function ReportsPrintDoc({
             .filter(Boolean)
             .join(" · ")}
         </p>
-        <p className="mt-1">Documento generado por HotelManager PMS</p>
+        <p className="mt-1">Documento generado por olimphestia PMS</p>
       </footer>
     </div>
   );

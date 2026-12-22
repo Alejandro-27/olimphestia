@@ -76,8 +76,8 @@ export function AppSidebar({
                 <Hotel className="size-4" />
               </div>
               <div className="flex flex-col gap-0.5 leading-none group-data-[state=collapsed]:hidden">
-                <span className="font-semibold text-sm">HotelManager</span>
-                <span className="text-xs opacity-70">PMS & POS</span>
+                <span className="font-semibold text-sm">olimphestia</span>
+                <span className="text-xs opacity-70"></span>
               </div>
             </SidebarMenuButton>
           </SidebarMenuItem>

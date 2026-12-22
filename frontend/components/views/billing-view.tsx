@@ -413,9 +413,9 @@ export function BillingView() {
                         </div>
                         <div>
                           <p className="text-base font-bold tracking-tight text-foreground">
-                            HotelManager
+                            olimphestia
                           </p>
-                          <p className="mt-0.5 text-xs text-muted-foreground">PMS & POS</p>
+                          <p className="mt-0.5 text-xs text-muted-foreground"></p>
                         </div>
                       </div>
                       <div className="text-right">
@@ -607,7 +607,7 @@ export function BillingView() {
     try {
       const { preferenceId } = await api.payments.createPreference({
         invoiceId: invoice.id,
-        description: `Factura ${invoice.id.toUpperCase()} - HotelManager`,
+        description: `Factura ${invoice.id.toUpperCase()} - olimphestia`,
         amount: invoice.totalDue,
         payerEmail: "",
         // Medios de pago colombianos: tarjetas, PSE, Nequi, DaviPlata, Efecty,

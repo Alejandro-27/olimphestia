@@ -1,4 +1,4 @@
-# memory.md — Memoria del proyecto HotelManager PMS & POS
+# memory.md — Memoria del proyecto olimphestia
 
 Documento de **estado dinámico** del proyecto. Complementa a `AGENTS.md` (convenciones/estructura estables): aquí solo el estado que cambia con el tiempo. Lo carga el agente al inicio de cada sesión (referenciado desde `AGENTS.md`).
 

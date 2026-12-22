@@ -17,7 +17,7 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
     <div className="min-h-screen bg-background">
       <header className="border-b bg-card">
         <div className="mx-auto flex max-w-3xl flex-col gap-2 px-6 py-4">
-          <p className="text-xs uppercase tracking-wide text-muted-foreground">HotelManager PMS</p>
+          <p className="text-xs uppercase tracking-wide text-muted-foreground">olimphestia PMS</p>
           <nav aria-label="Informacion legal" className="flex flex-wrap gap-x-4 gap-y-1">
             {links.map((link) => (
               <Link

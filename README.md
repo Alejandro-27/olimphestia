@@ -1,4 +1,4 @@
-# HotelManager PMS & POS
+# olimphestia
 
 Sistema de gestión hotelera (PMS) y punto de venta (POS) para catering. Monorepo con frontend Next.js y backend Fastify.
 

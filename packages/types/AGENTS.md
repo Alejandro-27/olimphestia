@@ -2,7 +2,7 @@
 
 ## Propósito
 
-Paquete compartido de tipos de dominio para el monorepo HotelManager. Usado por frontend y backend para mantener consistencia en las interfaces de datos.
+Paquete compartido de tipos de dominio para el monorepo olimphestia. Usado por frontend y backend para mantener consistencia en las interfaces de datos.
 
 ## Ubicación
 

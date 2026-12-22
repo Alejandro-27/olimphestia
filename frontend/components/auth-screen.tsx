@@ -97,8 +97,8 @@ export function AuthScreen() {
               <Building2 className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-xl font-bold tracking-tight">HotelManager</h1>
-              <p className="text-xs text-sidebar-foreground/60">PMS & POS</p>
+              <h1 className="text-xl font-bold tracking-tight">olimphestia</h1>
+              <p className="text-xs text-sidebar-foreground/60"></p>
             </div>
           </div>
         </div>
@@ -140,7 +140,7 @@ export function AuthScreen() {
 
         <div className="relative z-10">
           <p className="text-sm text-sidebar-foreground/40">
-            &copy; 2026 HotelManager. Todos los derechos reservados.
+            &copy; 2026 olimphestia. Todos los derechos reservados.
           </p>
         </div>
       </div>
@@ -153,8 +153,8 @@ export function AuthScreen() {
             <Building2 className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-foreground">HotelManager</h1>
-            <p className="text-xs text-muted-foreground">PMS & POS</p>
+            <h1 className="text-xl font-bold text-foreground">olimphestia</h1>
+            <p className="text-xs text-muted-foreground"></p>
           </div>
         </div>
 
