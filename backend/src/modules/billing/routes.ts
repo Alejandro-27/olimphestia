@@ -13,8 +13,8 @@ export default async function billingRoutes(app: FastifyInstance) {
       schema: { querystring: listInvoicesQuerySchema },
     },
     async (req) => {
-      const { status, guestId } = req.query;
-      return listInvoices(req.authUser.tenantId!, { status, guestId });
+      const { status, guestId, page, limit } = req.query;
+      return listInvoices(req.authUser.tenantId!, { status, guestId, page, limit });
     },
   );
 

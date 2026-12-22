@@ -24,8 +24,8 @@ export default async function reservationRoutes(app: FastifyInstance) {
       schema: { querystring: listReservationsQuerySchema },
     },
     async (req) => {
-      const { status, roomId, guestId } = req.query;
-      return listReservations(req.authUser.tenantId!, { status, roomId, guestId });
+      const { status, roomId, guestId, page, limit } = req.query;
+      return listReservations(req.authUser.tenantId!, { status, roomId, guestId, page, limit });
     },
   );
 

@@ -333,7 +333,9 @@ describe("expenses", () => {
       headers: { authorization: `Bearer ${recepcionToken}` },
     });
     expect(list.statusCode).toBe(200);
-    expect(list.json().some((e: { id: string }) => e.id === expenseId)).toBe(true);
+    expect((list.json() as { data: { id: string }[] }).data.some((e) => e.id === expenseId)).toBe(
+      true,
+    );
 
     const del = await app.inject({
       method: "DELETE",
@@ -701,7 +703,9 @@ describe("reservas y productos", () => {
         url: "/api/rooms",
         headers: { authorization: `Bearer ${token}` },
       });
-      return (list.json() as { id: string; status: string }[]).find((r) => r.id === roomId)?.status;
+      return (list.json() as { data: { id: string; status: string }[] }).data.find(
+        (r) => r.id === roomId,
+      )?.status;
     };
 
     expect(await roomStatus()).toBe("ocupada");
@@ -826,7 +830,7 @@ describe("ciclo de vida de productos", () => {
       url: "/api/products",
       headers: { authorization: `Bearer ${adminToken}` },
     });
-    const products = list.json() as { id: string }[];
+    const products = (list.json() as { data: { id: string }[] }).data;
     expect(products.some((p) => p.id === id)).toBe(true);
   });
 
@@ -963,15 +967,19 @@ describe("factura en curso por cargo a habitacion", () => {
       headers: { authorization: `Bearer ${stay.token}` },
     });
     expect(list1.statusCode).toBe(200);
-    const invoices1 = list1.json() as {
-      id: string;
-      reservationId: string;
-      roomNights: { nights: number; pricePerNight: number };
-      cateringCharges: { productId: string; quantity: number; unitPrice: number }[];
-      subtotal: number;
-      totalDue: number;
-      status: string;
-    }[];
+    const invoices1 = (
+      list1.json() as {
+        data: {
+          id: string;
+          reservationId: string;
+          roomNights: { nights: number; pricePerNight: number };
+          cateringCharges: { productId: string; quantity: number; unitPrice: number }[];
+          subtotal: number;
+          totalDue: number;
+          status: string;
+        }[];
+      }
+    ).data;
     expect(invoices1).toHaveLength(1);
     const invoice = invoices1[0];
     expect(invoice.reservationId).toBe(stay.reservationId);
@@ -999,11 +1007,15 @@ describe("factura en curso por cargo a habitacion", () => {
       url: `/api/invoices?guestId=${stay.guestId}`,
       headers: { authorization: `Bearer ${stay.token}` },
     });
-    const invoices2 = list2.json() as {
-      cateringCharges: { quantity: number }[];
-      subtotal: number;
-      totalDue: number;
-    }[];
+    const invoices2 = (
+      list2.json() as {
+        data: {
+          cateringCharges: { quantity: number }[];
+          subtotal: number;
+          totalDue: number;
+        }[];
+      }
+    ).data;
     expect(invoices2).toHaveLength(1);
     expect(invoices2[0].cateringCharges).toHaveLength(2);
     expect(invoices2[0].subtotal).toBe(335);
@@ -1036,13 +1048,17 @@ describe("factura en curso por cargo a habitacion", () => {
       url: `/api/invoices?guestId=${stay.guestId}`,
       headers: { authorization: `Bearer ${stay.token}` },
     });
-    const invoices = list.json() as {
-      roomNights: { nights: number };
-      cateringCharges: { quantity: number }[];
-      subtotal: number;
-      totalDue: number;
-      status: string;
-    }[];
+    const invoices = (
+      list.json() as {
+        data: {
+          roomNights: { nights: number };
+          cateringCharges: { quantity: number }[];
+          subtotal: number;
+          totalDue: number;
+          status: string;
+        }[];
+      }
+    ).data;
     expect(invoices).toHaveLength(1);
     expect(invoices[0].roomNights.nights).toBe(4);
     expect(invoices[0].cateringCharges).toHaveLength(1);
@@ -1070,7 +1086,7 @@ describe("factura en curso por cargo a habitacion", () => {
       url: `/api/invoices?guestId=${stay.guestId}`,
       headers: { authorization: `Bearer ${stay.token}` },
     });
-    expect(before.json() as unknown[]).toHaveLength(1);
+    expect((before.json() as { data: unknown[] }).data).toHaveLength(1);
 
     const cancel = await app.inject({
       method: "PATCH",
@@ -1084,7 +1100,7 @@ describe("factura en curso por cargo a habitacion", () => {
       url: `/api/invoices?guestId=${stay.guestId}`,
       headers: { authorization: `Bearer ${stay.token}` },
     });
-    expect(after.json() as unknown[]).toHaveLength(1);
+    expect((after.json() as { data: unknown[] }).data).toHaveLength(1);
   });
 
   it("rechaza un pago mayor al saldo pendiente", async () => {
@@ -1106,7 +1122,7 @@ describe("factura en curso por cargo a habitacion", () => {
       url: `/api/invoices?guestId=${stay.guestId}`,
       headers: { authorization: `Bearer ${stay.token}` },
     });
-    const invoice = (list.json() as { id: string; totalDue: number }[])[0];
+    const invoice = (list.json() as { data: { id: string; totalDue: number }[] }).data[0];
 
     const pay = await app.inject({
       method: "POST",
@@ -1357,5 +1373,44 @@ describe("seguridad", () => {
       cookies: { refreshToken },
     });
     expect(second.statusCode).toBe(401);
+  });
+});
+
+describe("paginacion de listados", () => {
+  it("devuelve data y pagination y rechaza limites fuera de rango", async () => {
+    const token = await registerUser(`pag-${Date.now()}@test.com`);
+    const stamp = Date.now();
+    for (let i = 0; i < 3; i += 1) {
+      const created = await app.inject({
+        method: "POST",
+        url: "/api/guests",
+        headers: { authorization: `Bearer ${token}` },
+        payload: { name: `Huesped Paginado ${i}`, document: `PAG-${stamp}-${i}` },
+      });
+      expect(created.statusCode).toBe(201);
+    }
+
+    const res = await app.inject({
+      method: "GET",
+      url: "/api/guests?page=1&limit=2",
+      headers: { authorization: `Bearer ${token}` },
+    });
+    expect(res.statusCode).toBe(200);
+    const body = res.json() as {
+      data: unknown[];
+      pagination: { page: number; limit: number; total: number; totalPages: number };
+    };
+    expect(body.data).toHaveLength(2);
+    expect(body.pagination.page).toBe(1);
+    expect(body.pagination.limit).toBe(2);
+    expect(body.pagination.total).toBeGreaterThanOrEqual(3);
+    expect(body.pagination.totalPages).toBe(Math.ceil(body.pagination.total / 2));
+
+    const invalid = await app.inject({
+      method: "GET",
+      url: "/api/guests?limit=51",
+      headers: { authorization: `Bearer ${token}` },
+    });
+    expect(invalid.statusCode).toBe(400);
   });
 });

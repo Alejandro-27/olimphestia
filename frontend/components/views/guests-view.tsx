@@ -42,7 +42,8 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { BookingWizard } from "@/components/views/booking-wizard";
-import type { Guest, Reservation, Room, ReservationStatus } from "@/lib/types";
+import type { Guest, Reservation, Room, ReservationStatus, Pagination } from "@/lib/types";
+import { DataPagination } from "@/components/ui/pagination";
 import { applyDialPrefix } from "@/lib/countries";
 import { CountryCombobox } from "@/components/country-combobox";
 
@@ -64,6 +65,10 @@ export function GuestsView() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [searching, setSearching] = useState(false);
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
+  const [pagination, setPagination] = useState<Pagination | null>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const [search, setSearch] = useState("");
   const [filterCountry, setFilterCountry] = useState("all");
@@ -80,14 +85,14 @@ export function GuestsView() {
     setError(null);
     try {
       const [g, r, rm] = await Promise.all([
-        api.guests.get(),
-        api.reservations.get(),
-        api.rooms.get(),
+        api.guests.getAll(),
+        api.reservations.getAll(),
+        api.rooms.getAll(),
       ]);
       setAllGuests(g);
-      setGuestsData(g);
       setReservationsData(r);
       setRoomsData(rm);
+      setRefreshKey((key) => key + 1);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error al cargar los huespedes");
     } finally {
@@ -100,38 +105,39 @@ export function GuestsView() {
   }, [fetchData]);
 
   useEffect(() => {
+    let cancelled = false;
     const term = search.trim();
-    if (term.length < 2) {
-      setGuestsData(allGuests);
-      setSearching(false);
-      return;
-    }
     setSearching(true);
-    const handler = setTimeout(() => {
-      api.guests
-        .get(term)
-        .then((results) => {
-          setGuestsData(results);
-          setSearching(false);
-        })
-        .catch(() => setSearching(false));
-    }, 300);
-    return () => clearTimeout(handler);
-  }, [search, allGuests]);
+    const handler = setTimeout(
+      () => {
+        api.guests
+          .get({
+            q: term || undefined,
+            country: filterCountry === "all" ? undefined : filterCountry,
+            page,
+            limit,
+          })
+          .then((result) => {
+            if (cancelled) return;
+            setGuestsData(result.data);
+            setPagination(result.pagination);
+            setSearching(false);
+          })
+          .catch(() => {
+            if (!cancelled) setSearching(false);
+          });
+      },
+      term ? 300 : 0,
+    );
+    return () => {
+      cancelled = true;
+      clearTimeout(handler);
+    };
+  }, [search, filterCountry, page, limit, refreshKey]);
 
   const countries = useMemo(() => {
     return [...new Set(allGuests.map((g) => g.country))].sort();
   }, [allGuests]);
-
-  const filteredGuests = useMemo(() => {
-    return guestsData.filter((g) => {
-      const matchSearch =
-        g.name.toLowerCase().includes(search.toLowerCase()) ||
-        g.document.toLowerCase().includes(search.toLowerCase());
-      const matchCountry = filterCountry === "all" || g.country === filterCountry;
-      return matchSearch && matchCountry;
-    });
-  }, [guestsData, search, filterCountry]);
 
   const guestReservations = useMemo(() => {
     const map: Record<string, Reservation[]> = {};
@@ -229,11 +235,20 @@ export function GuestsView() {
               <Input
                 placeholder="Buscar por nombre o documento..."
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
                 className="pl-9"
               />
             </div>
-            <Select value={filterCountry} onValueChange={setFilterCountry}>
+            <Select
+              value={filterCountry}
+              onValueChange={(value) => {
+                setFilterCountry(value);
+                setPage(1);
+              }}
+            >
               <SelectTrigger className="w-full sm:w-[160px]">
                 <SelectValue placeholder="Pais" />
               </SelectTrigger>
@@ -280,7 +295,7 @@ export function GuestsView() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-foreground">
-                Huespedes ({filteredGuests.length})
+                Huespedes ({pagination?.total ?? 0})
                 {searching && (
                   <svg
                     className="animate-spin h-4 w-4 text-muted-foreground"
@@ -317,7 +332,7 @@ export function GuestsView() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredGuests.map((guest) => {
+                  {guestsData.map((guest) => {
                     const gRes = guestReservations[guest.id] || [];
                     const activeRes = gRes.find((r) => r.status === "checkin");
                     const pendingRes = gRes.find((r) => r.status === "confirmada");
@@ -395,6 +410,16 @@ export function GuestsView() {
                   })}
                 </TableBody>
               </Table>
+              {pagination && (
+                <DataPagination
+                  pagination={pagination}
+                  onPageChange={setPage}
+                  onLimitChange={(value) => {
+                    setLimit(value);
+                    setPage(1);
+                  }}
+                />
+              )}
             </CardContent>
           </Card>
         </>

@@ -1,4 +1,5 @@
 import { z } from "zod/v4";
+import { paginationQueryShape } from "../../lib/pagination.js";
 
 export const createExpenseSchema = z
   .object({
@@ -12,6 +13,12 @@ export const createExpenseSchema = z
 export const expenseParamsSchema = z
   .object({
     id: z.string().min(1).max(64),
+  })
+  .strict();
+
+export const listExpensesQuerySchema = z
+  .object({
+    ...paginationQueryShape,
   })
   .strict();
 

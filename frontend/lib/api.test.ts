@@ -99,11 +99,22 @@ describe("evento de sesión expirada y refresh", () => {
           200,
         ),
       )
-      .mockResolvedValueOnce(jsonResponse([{ id: "r1" }], 200));
+      .mockResolvedValueOnce(
+        jsonResponse(
+          {
+            data: [{ id: "r1" }],
+            pagination: { page: 1, limit: 10, total: 1, totalPages: 1 },
+          },
+          200,
+        ),
+      );
 
     const result = await api.rooms.get();
 
-    expect(result).toEqual([{ id: "r1" }]);
+    expect(result).toEqual({
+      data: [{ id: "r1" }],
+      pagination: { page: 1, limit: 10, total: 1, totalPages: 1 },
+    });
     expect(mockFetch).toHaveBeenCalledTimes(3);
   });
 
@@ -147,27 +158,65 @@ describe("evento de sesión expirada y refresh", () => {
 
 describe("caché de GETs", () => {
   it("reutiliza la respuesta reciente y deduplica peticiones en vuelo", async () => {
-    mockFetch.mockResolvedValue(jsonResponse([{ id: "r1" }], 200));
+    const page = {
+      data: [{ id: "r1" }],
+      pagination: { page: 1, limit: 10, total: 1, totalPages: 1 },
+    };
+    mockFetch.mockResolvedValue(jsonResponse(page, 200));
 
     const [first, second] = await Promise.all([api.rooms.get(), api.rooms.get()]);
     await api.rooms.get();
 
-    expect(first).toEqual([{ id: "r1" }]);
-    expect(second).toEqual([{ id: "r1" }]);
+    expect(first).toEqual(page);
+    expect(second).toEqual(page);
     expect(mockFetch).toHaveBeenCalledTimes(1);
   });
 
   it("invalida la caché tras una mutación", async () => {
-    mockFetch.mockResolvedValue(jsonResponse([{ id: "r1" }], 200));
+    mockFetch.mockResolvedValue(
+      jsonResponse(
+        { data: [{ id: "r1" }], pagination: { page: 1, limit: 10, total: 1, totalPages: 1 } },
+        200,
+      ),
+    );
     await api.rooms.get();
 
     mockFetch.mockResolvedValue(jsonResponse({ ok: true }, 200));
     await api.reservations.cancel("res1");
 
-    mockFetch.mockResolvedValue(jsonResponse([{ id: "r2" }], 200));
+    const updated = {
+      data: [{ id: "r2" }],
+      pagination: { page: 1, limit: 10, total: 1, totalPages: 1 },
+    };
+    mockFetch.mockResolvedValue(jsonResponse(updated, 200));
     const refreshed = await api.rooms.get();
 
-    expect(refreshed).toEqual([{ id: "r2" }]);
+    expect(refreshed).toEqual(updated);
     expect(mockFetch).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe("paginación completa", () => {
+  it("getAll recorre todas las páginas con limit 50", async () => {
+    mockFetch
+      .mockResolvedValueOnce(
+        jsonResponse(
+          { data: [{ id: "r1" }], pagination: { page: 1, limit: 50, total: 2, totalPages: 2 } },
+          200,
+        ),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse(
+          { data: [{ id: "r2" }], pagination: { page: 2, limit: 50, total: 2, totalPages: 2 } },
+          200,
+        ),
+      );
+
+    const result = await api.rooms.getAll();
+
+    expect(result).toEqual([{ id: "r1" }, { id: "r2" }]);
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+    expect(mockFetch.mock.calls[0][0]).toContain("page=1&limit=50");
+    expect(mockFetch.mock.calls[1][0]).toContain("page=2&limit=50");
   });
 });

@@ -1,16 +1,30 @@
 import { randomUUID } from "node:crypto";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { db } from "../../db/index.js";
 import { expenses } from "../../db/schema.js";
 import { AppError } from "../../plugins/error-handler.js";
 import type { CreateExpenseInput } from "./schemas.js";
+import { offsetOf, paginated, type PaginationInput } from "../../lib/pagination.js";
 
-export async function listExpenses(tenantId: string) {
-  return db
+export async function listExpenses(tenantId: string, filters: PaginationInput) {
+  const { page, limit } = filters;
+  const conditions = [eq(expenses.tenantId, tenantId)];
+
+  const [countRow] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(expenses)
+    .where(and(...conditions));
+  const total = countRow?.count ?? 0;
+
+  const rows = await db
     .select()
     .from(expenses)
-    .where(eq(expenses.tenantId, tenantId))
-    .orderBy(desc(expenses.date), desc(expenses.createdAt));
+    .where(and(...conditions))
+    .orderBy(desc(expenses.date), desc(expenses.createdAt))
+    .limit(limit)
+    .offset(offsetOf(page, limit));
+
+  return paginated(rows, page, limit, total);
 }
 
 export async function createExpense(tenantId: string, input: CreateExpenseInput) {

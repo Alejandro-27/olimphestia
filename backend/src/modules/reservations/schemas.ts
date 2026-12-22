@@ -1,5 +1,6 @@
 import { z } from "zod/v4";
 import type { ReservationStatus } from "@hotel/types";
+import { paginationQueryShape } from "../../lib/pagination.js";
 
 export const reservationStatusValues: ReservationStatus[] = [
   "confirmada",
@@ -37,6 +38,7 @@ export const listReservationsQuerySchema = z
     status: z.enum(["confirmada", "checkin", "checkout", "cancelada"]).optional(),
     roomId: z.string().max(64).optional(),
     guestId: z.string().max(64).optional(),
+    ...paginationQueryShape,
   })
   .strict();
 

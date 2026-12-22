@@ -114,10 +114,10 @@ export function PosView() {
     setError(null);
     try {
       const [p, r, g, rm] = await Promise.all([
-        api.products.get(),
-        api.reservations.get(),
-        api.guests.get(),
-        api.rooms.get(),
+        api.products.getAll(),
+        api.reservations.getAll(),
+        api.guests.getAll(),
+        api.rooms.getAll(),
       ]);
       setProductsData(p);
       setReservationsData(r);
@@ -366,7 +366,7 @@ function ProductGrid({
                         )}
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-lg font-bold text-primary">
+                        <span className="font-mono text-lg font-bold text-primary">
                           {formatCurrency(product.price)}
                         </span>
                         {isLowStock && (
@@ -504,7 +504,9 @@ function CartSidebar({
 
               <div className="flex items-center justify-between">
                 <span className="text-sm font-medium text-foreground">Total</span>
-                <span className="text-xl font-bold text-primary">{formatCurrency(cartTotal)}</span>
+                <span className="font-mono text-xl font-bold text-primary">
+                  {formatCurrency(cartTotal)}
+                </span>
               </div>
 
               <Separator />
@@ -899,7 +901,7 @@ function InventoryTable({
                             {product.category}
                           </Badge>
                         </TableCell>
-                        <TableCell className="text-muted-foreground">
+                        <TableCell className="font-mono text-muted-foreground">
                           {formatCurrency(product.price)}
                         </TableCell>
                         <TableCell>

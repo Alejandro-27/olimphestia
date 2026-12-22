@@ -1,4 +1,5 @@
 import { z } from "zod/v4";
+import { paginationQueryShape } from "../../lib/pagination.js";
 
 export const payInvoiceSchema = z
   .object({
@@ -17,6 +18,7 @@ export const listInvoicesQuerySchema = z
   .object({
     status: z.enum(["pagada", "parcial", "pendiente"]).optional(),
     guestId: z.string().max(64).optional(),
+    ...paginationQueryShape,
   })
   .strict();
 

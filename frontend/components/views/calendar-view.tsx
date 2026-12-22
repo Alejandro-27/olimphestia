@@ -93,9 +93,9 @@ export function CalendarView() {
     setError(null);
     try {
       const [roomsData, reservationsData, guestsData] = await Promise.all([
-        api.rooms.get(),
-        api.reservations.get(),
-        api.guests.get(),
+        api.rooms.getAll(),
+        api.reservations.getAll(),
+        api.guests.getAll(),
       ]);
       setRooms(roomsData);
       setReservations(reservationsData);

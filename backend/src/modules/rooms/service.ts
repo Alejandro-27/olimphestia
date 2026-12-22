@@ -6,8 +6,9 @@ import { reservations, rooms } from "../../db/schema.js";
 import { AppError } from "../../plugins/error-handler.js";
 import type { CreateRoomInput, UpdateRoomInput, UpdateRoomStatusInput } from "./schemas.js";
 import { CACHE_TTL, cached } from "../../lib/cache.js";
+import { offsetOf, paginated, type PaginationInput } from "../../lib/pagination.js";
 
-export interface RoomFilters {
+export interface RoomFilters extends PaginationInput {
   status?: RoomStatus;
   type?: "individual" | "doble" | "suite" | "familiar";
   floor?: number;
@@ -34,23 +35,27 @@ export async function getOccupiedRoomIds(tenantId: string): Promise<Set<string>>
   return new Set(active.map((row) => row.roomId));
 }
 
-async function loadRooms(tenantId: string, filters: RoomFilters = {}) {
+async function loadRooms(tenantId: string, filters: RoomFilters) {
+  const { page, limit } = filters;
   const [occupied, roomRows] = await Promise.all([
     getOccupiedRoomIds(tenantId),
     db.select().from(rooms).where(eq(rooms.tenantId, tenantId)),
   ]);
 
-  const rows = roomRows.map((room) =>
-    occupied.has(room.id) && room.status !== "mantenimiento" && room.status !== "limpieza"
-      ? { ...room, status: "ocupada" as RoomStatus }
-      : room,
-  );
-
-  return rows
+  const rows = roomRows
+    .map((room) =>
+      occupied.has(room.id) && room.status !== "mantenimiento" && room.status !== "limpieza"
+        ? { ...room, status: "ocupada" as RoomStatus }
+        : room,
+    )
     .filter((room) => !filters.status || room.status === filters.status)
     .filter((room) => !filters.type || room.type === filters.type)
     .filter((room) => filters.floor === undefined || room.floor === filters.floor)
     .sort((a, b) => a.floor - b.floor || a.number.localeCompare(b.number));
+
+  const total = rows.length;
+  const start = offsetOf(page, limit);
+  return paginated(rows.slice(start, start + limit), page, limit, total);
 }
 
 export async function getRoomById(tenantId: string, id: string) {
@@ -116,7 +121,7 @@ export async function updateRoomStatus(tenantId: string, id: string, input: Upda
   return getRoomById(tenantId, id);
 }
 
-export function listRooms(tenantId: string, filters: RoomFilters = {}) {
-  const key = `rooms:${tenantId}:${filters.status ?? ""}:${filters.type ?? ""}:${filters.floor ?? ""}`;
+export function listRooms(tenantId: string, filters: RoomFilters) {
+  const key = `rooms:${tenantId}:${filters.status ?? ""}:${filters.type ?? ""}:${filters.floor ?? ""}:${filters.page}:${filters.limit}`;
   return cached(key, CACHE_TTL.list, () => loadRooms(tenantId, filters));
 }

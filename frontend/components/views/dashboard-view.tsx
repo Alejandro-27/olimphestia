@@ -57,10 +57,10 @@ export function DashboardView({ onNavigate }: { onNavigate: (view: string) => vo
         api.reports.dashboard(),
         api.reports.occupancy(),
         isAdmin ? api.reports.financial().catch(() => null) : Promise.resolve(null),
-        api.guests.get(),
-        api.rooms.get(),
-        api.products.get(),
-        api.sales.get(),
+        api.guests.getAll(),
+        api.rooms.getAll(),
+        api.products.getAll(),
+        api.sales.getAll(),
       ])
         .then(([dash, occ, fin, g, r, p, s]) => {
           setDashboard(dash);

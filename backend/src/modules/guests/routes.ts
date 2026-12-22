@@ -18,7 +18,8 @@ export default async function guestRoutes(app: FastifyInstance) {
       schema: { querystring: listGuestsQuerySchema },
     },
     async (req) => {
-      return listGuests(req.authUser.tenantId!, req.query.q);
+      const { q, country, page, limit } = req.query;
+      return listGuests(req.authUser.tenantId!, { search: q, country, page, limit });
     },
   );
 

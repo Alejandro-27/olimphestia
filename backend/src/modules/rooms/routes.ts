@@ -19,8 +19,8 @@ export default async function roomRoutes(app: FastifyInstance) {
       schema: { querystring: listRoomsQuerySchema },
     },
     async (req) => {
-      const { status, type, floor } = req.query;
-      return listRooms(req.authUser.tenantId!, { status, type, floor });
+      const { status, type, floor, page, limit } = req.query;
+      return listRooms(req.authUser.tenantId!, { status, type, floor, page, limit });
     },
   );
 

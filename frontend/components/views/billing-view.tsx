@@ -50,7 +50,16 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { createPortal } from "react-dom";
-import type { Invoice, Guest, Reservation, Room, Product, BusinessSettings } from "@/lib/types";
+import type {
+  Invoice,
+  Guest,
+  Reservation,
+  Room,
+  Product,
+  BusinessSettings,
+  Pagination,
+} from "@/lib/types";
+import { DataPagination } from "@/components/ui/pagination";
 import { formatCurrency, cashChange } from "@/lib/utils";
 import { NumericInput } from "@/components/ui/numeric-input";
 import { InvoiceVoucher } from "@/components/invoice-voucher";
@@ -73,6 +82,11 @@ const EMPTY_BUSINESS: BusinessSettings = {
 
 export function BillingView() {
   const [invoices, setInvoices] = useState<Invoice[]>([]);
+  const [allInvoices, setAllInvoices] = useState<Invoice[]>([]);
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
+  const [pagination, setPagination] = useState<Pagination | null>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
   const [guestsData, setGuestsData] = useState<Guest[]>([]);
   const [reservationsData, setReservationsData] = useState<Reservation[]>([]);
   const [roomsData, setRoomsData] = useState<Room[]>([]);
@@ -111,17 +125,18 @@ export function BillingView() {
     setError(null);
     try {
       const [inv, g, r, rm, p] = await Promise.all([
-        api.invoices.get(),
-        api.guests.get(),
-        api.reservations.get(),
-        api.rooms.get(),
-        api.products.get(),
+        api.invoices.getAll(),
+        api.guests.getAll(),
+        api.reservations.getAll(),
+        api.rooms.getAll(),
+        api.products.getAll(),
       ]);
-      setInvoices(inv);
+      setAllInvoices(inv);
       setGuestsData(g);
       setReservationsData(r);
       setRoomsData(rm);
       setProductsData(p);
+      setRefreshKey((key) => key + 1);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error al cargar las facturas");
     } finally {
@@ -133,6 +148,25 @@ export function BillingView() {
     fetchData();
   }, [fetchData]);
 
+  useEffect(() => {
+    let cancelled = false;
+    api.invoices
+      .get({ page, limit })
+      .then((result) => {
+        if (cancelled) return;
+        setInvoices(result.data);
+        setPagination(result.pagination);
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : "Error al cargar las facturas");
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [page, limit, refreshKey]);
+
   const guestById = useMemo(() => new Map(guestsData.map((g) => [g.id, g])), [guestsData]);
   const roomById = useMemo(() => new Map(roomsData.map((r) => [r.id, r])), [roomsData]);
   const reservationById = useMemo(
@@ -142,25 +176,28 @@ export function BillingView() {
   const productById = useMemo(() => new Map(productsData.map((p) => [p.id, p])), [productsData]);
   const productName = useCallback((id: string) => productById.get(id)?.name, [productById]);
 
-  const invoice = selectedInvoice ? invoices.find((i) => i.id === selectedInvoice) : null;
+  const invoice = selectedInvoice
+    ? (allInvoices.find((i) => i.id === selectedInvoice) ?? null)
+    : null;
   const invoiceGuest = invoice ? guestById.get(invoice.guestId) : null;
   const invoiceReservation = invoice ? reservationById.get(invoice.reservationId) : null;
   const invoiceRoom = invoiceReservation ? roomById.get(invoiceReservation.roomId) : null;
 
   const totalPaid = useMemo(
     () =>
-      invoices
+      allInvoices
         .filter((i) => i.status === "pagada")
         .reduce((sum, i) => sum + (i.subtotal - i.totalDue + i.advancePayment), 0),
-    [invoices],
+    [allInvoices],
   );
   const totalPartial = useMemo(
-    () => invoices.filter((i) => i.status === "parcial").reduce((sum, i) => sum + i.totalDue, 0),
-    [invoices],
+    () => allInvoices.filter((i) => i.status === "parcial").reduce((sum, i) => sum + i.totalDue, 0),
+    [allInvoices],
   );
   const totalPending = useMemo(
-    () => invoices.filter((i) => i.status === "pendiente").reduce((sum, i) => sum + i.totalDue, 0),
-    [invoices],
+    () =>
+      allInvoices.filter((i) => i.status === "pendiente").reduce((sum, i) => sum + i.totalDue, 0),
+    [allInvoices],
   );
 
   function handlePrint() {
@@ -197,7 +234,9 @@ export function BillingView() {
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Total Cobrado</p>
-                <p className="text-xl font-bold text-foreground">{formatCurrency(totalPaid)}</p>
+                <p className="font-mono text-xl font-bold text-foreground">
+                  {formatCurrency(totalPaid)}
+                </p>
               </div>
             </div>
           </CardContent>
@@ -210,7 +249,9 @@ export function BillingView() {
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Pagos Parciales</p>
-                <p className="text-xl font-bold text-foreground">{formatCurrency(totalPartial)}</p>
+                <p className="font-mono text-xl font-bold text-foreground">
+                  {formatCurrency(totalPartial)}
+                </p>
               </div>
             </div>
           </CardContent>
@@ -223,7 +264,9 @@ export function BillingView() {
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Pendiente de Cobro</p>
-                <p className="text-xl font-bold text-foreground">{formatCurrency(totalPending)}</p>
+                <p className="font-mono text-xl font-bold text-foreground">
+                  {formatCurrency(totalPending)}
+                </p>
               </div>
             </div>
           </CardContent>
@@ -275,13 +318,13 @@ export function BillingView() {
                         <TableCell>
                           <Badge variant="outline">Hab. {room?.number}</Badge>
                         </TableCell>
-                        <TableCell className="text-foreground">
+                        <TableCell className="font-mono text-foreground">
                           {formatCurrency(inv.subtotal)}
                         </TableCell>
-                        <TableCell className="text-muted-foreground">
+                        <TableCell className="font-mono text-muted-foreground">
                           {formatCurrency(inv.advancePayment)}
                         </TableCell>
-                        <TableCell className="font-semibold text-foreground">
+                        <TableCell className="font-mono font-semibold text-foreground">
                           {formatCurrency(inv.totalDue)}
                         </TableCell>
                         <TableCell>
@@ -316,6 +359,16 @@ export function BillingView() {
                 </TableBody>
               </Table>
             </div>
+            {pagination && (
+              <DataPagination
+                pagination={pagination}
+                onPageChange={setPage}
+                onLimitChange={(value) => {
+                  setLimit(value);
+                  setPage(1);
+                }}
+              />
+            )}
           </CardContent>
         </Card>
       )}

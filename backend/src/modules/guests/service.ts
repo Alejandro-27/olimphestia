@@ -5,8 +5,15 @@ import { guests } from "../../db/schema.js";
 import { AppError } from "../../plugins/error-handler.js";
 import type { CreateGuestInput, UpdateGuestInput } from "./schemas.js";
 import { CACHE_TTL, cached } from "../../lib/cache.js";
+import { offsetOf, paginated, type PaginationInput } from "../../lib/pagination.js";
 
-async function loadGuests(tenantId: string, search?: string) {
+export interface GuestFilters extends PaginationInput {
+  search?: string;
+  country?: string;
+}
+
+async function loadGuests(tenantId: string, filters: GuestFilters) {
+  const { search, country, page, limit } = filters;
   const conditions = [eq(guests.tenantId, tenantId)];
   if (search) {
     const escaped = search.replace(/[\\%_]/g, (ch) => `\\${ch}`);
@@ -15,11 +22,23 @@ async function loadGuests(tenantId: string, search?: string) {
       sql`${guests.name} LIKE ${pattern} OR ${guests.document} LIKE ${pattern} OR ${guests.email} LIKE ${pattern} OR ${guests.phone} LIKE ${pattern}`,
     );
   }
-  return db
+  if (country) conditions.push(eq(guests.country, country));
+
+  const [countRow] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(guests)
+    .where(and(...conditions));
+  const total = countRow?.count ?? 0;
+
+  const rows = await db
     .select()
     .from(guests)
     .where(and(...conditions))
-    .orderBy(asc(guests.name));
+    .orderBy(asc(guests.name))
+    .limit(limit)
+    .offset(offsetOf(page, limit));
+
+  return paginated(rows, page, limit, total);
 }
 
 export async function getGuestById(tenantId: string, id: string) {
@@ -94,8 +113,11 @@ export async function updateGuest(tenantId: string, id: string, input: UpdateGue
   return getGuestById(tenantId, id);
 }
 
-export function listGuests(tenantId: string, search?: string) {
-  return cached(`guests:${tenantId}:${search ?? ""}`, CACHE_TTL.list, () =>
-    loadGuests(tenantId, search),
+export function listGuests(tenantId: string, filters: GuestFilters) {
+  const { search, country, page, limit } = filters;
+  return cached(
+    `guests:${tenantId}:${search ?? ""}:${country ?? ""}:${page}:${limit}`,
+    CACHE_TTL.list,
+    () => loadGuests(tenantId, filters),
   );
 }

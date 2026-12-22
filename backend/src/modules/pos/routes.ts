@@ -29,7 +29,8 @@ export default async function posRoutes(app: FastifyInstance) {
       schema: { querystring: listProductsQuerySchema },
     },
     async (req) => {
-      return listProducts(req.authUser.tenantId!, req.query.category);
+      const { category, page, limit } = req.query;
+      return listProducts(req.authUser.tenantId!, { category, page, limit });
     },
   );
 
@@ -98,7 +99,8 @@ export default async function posRoutes(app: FastifyInstance) {
       schema: { querystring: listSalesQuerySchema },
     },
     async (req) => {
-      return listSales(req.authUser.tenantId!, req.query.date);
+      const { date, page, limit } = req.query;
+      return listSales(req.authUser.tenantId!, { date, page, limit });
     },
   );
 }

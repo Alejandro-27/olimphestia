@@ -13,4 +13,6 @@ export type {
   ReservationStatus,
   InvoiceStatus,
   ExpenseCategory,
+  Pagination,
+  Paginated,
 } from "@hotel/types";

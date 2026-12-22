@@ -8,7 +8,11 @@ import type {
   Invoice,
   Expense,
   BusinessSettings,
+  Paginated,
+  Pagination,
 } from "./types";
+
+export type { Paginated, Pagination };
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 
@@ -255,6 +259,17 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
   }
 }
 
+async function getAllPages<T>(buildEndpoint: (page: number) => string): Promise<T[]> {
+  const first = await request<Paginated<T>>(buildEndpoint(1));
+  if (first.pagination.totalPages <= 1) return first.data;
+  const rest = await Promise.all(
+    Array.from({ length: first.pagination.totalPages - 1 }, (_, index) =>
+      request<Paginated<T>>(buildEndpoint(index + 2)),
+    ),
+  );
+  return [...first.data, ...rest.flatMap((page) => page.data)];
+}
+
 export const api = {
   auth: {
     login: (data: { email: string; password: string }) =>
@@ -319,8 +334,15 @@ export const api = {
   },
 
   rooms: {
-    get: (params?: { status?: string; type?: string; floor?: number }) =>
-      request<Room[]>(`/api/rooms${buildQuery(params)}`),
+    get: (params?: {
+      status?: string;
+      type?: string;
+      floor?: number;
+      page?: number;
+      limit?: number;
+    }) => request<Paginated<Room>>(`/api/rooms${buildQuery(params)}`),
+    getAll: (params?: { status?: string; type?: string; floor?: number }) =>
+      getAllPages<Room>((page) => `/api/rooms${buildQuery({ ...params, page, limit: 50 })}`),
     create: (data: Omit<Room, "id" | "status">) =>
       request<Room>("/api/rooms", { method: "POST", body: JSON.stringify(data) }),
     update: (id: string, data: Partial<Room>) =>
@@ -333,7 +355,10 @@ export const api = {
   },
 
   guests: {
-    get: (q?: string) => request<Guest[]>(`/api/guests${buildQuery({ q })}`),
+    get: (params?: { q?: string; country?: string; page?: number; limit?: number }) =>
+      request<Paginated<Guest>>(`/api/guests${buildQuery(params)}`),
+    getAll: (params?: { q?: string; country?: string }) =>
+      getAllPages<Guest>((page) => `/api/guests${buildQuery({ ...params, page, limit: 50 })}`),
     create: (data: {
       name: string;
       document: string;
@@ -348,8 +373,17 @@ export const api = {
   },
 
   reservations: {
-    get: (params?: { status?: string; roomId?: string; guestId?: string }) =>
-      request<Reservation[]>(`/api/reservations${buildQuery(params)}`),
+    get: (params?: {
+      status?: string;
+      roomId?: string;
+      guestId?: string;
+      page?: number;
+      limit?: number;
+    }) => request<Paginated<Reservation>>(`/api/reservations${buildQuery(params)}`),
+    getAll: (params?: { status?: string; roomId?: string; guestId?: string }) =>
+      getAllPages<Reservation>(
+        (page) => `/api/reservations${buildQuery({ ...params, page, limit: 50 })}`,
+      ),
     create: (data: {
       guestId: string;
       roomId: string;
@@ -370,7 +404,10 @@ export const api = {
   },
 
   products: {
-    get: (category?: string) => request<Product[]>(`/api/products${buildQuery({ category })}`),
+    get: (params?: { category?: string; page?: number; limit?: number }) =>
+      request<Paginated<Product>>(`/api/products${buildQuery(params)}`),
+    getAll: (params?: { category?: string }) =>
+      getAllPages<Product>((page) => `/api/products${buildQuery({ ...params, page, limit: 50 })}`),
     create: (data: {
       name: string;
       category: Product["category"];
@@ -400,20 +437,27 @@ export const api = {
   },
 
   sales: {
-    get: (date?: string) => request<Sale[]>(`/api/sales${buildQuery({ date })}`),
+    get: (params?: { date?: string; page?: number; limit?: number }) =>
+      request<Paginated<Sale>>(`/api/sales${buildQuery(params)}`),
+    getAll: (params?: { date?: string }) =>
+      getAllPages<Sale>((page) => `/api/sales${buildQuery({ ...params, page, limit: 50 })}`),
     create: (data: { items: SaleItem[]; paymentMethod: string; roomId?: string }) =>
       request<Sale>("/api/sales", { method: "POST", body: JSON.stringify(data) }),
   },
 
   invoices: {
-    get: (params?: { status?: string; guestId?: string }) =>
-      request<Invoice[]>(`/api/invoices${buildQuery(params)}`),
+    get: (params?: { status?: string; guestId?: string; page?: number; limit?: number }) =>
+      request<Paginated<Invoice>>(`/api/invoices${buildQuery(params)}`),
+    getAll: (params?: { status?: string; guestId?: string }) =>
+      getAllPages<Invoice>((page) => `/api/invoices${buildQuery({ ...params, page, limit: 50 })}`),
     pay: (id: string, data: { amount: number; paymentMethod?: Reservation["paymentMethod"] }) =>
       request<Invoice>(`/api/invoices/${id}/pay`, { method: "POST", body: JSON.stringify(data) }),
   },
 
   expenses: {
-    get: () => request<Expense[]>("/api/expenses"),
+    get: (params?: { page?: number; limit?: number }) =>
+      request<Paginated<Expense>>(`/api/expenses${buildQuery(params)}`),
+    getAll: () => getAllPages<Expense>((page) => `/api/expenses${buildQuery({ page, limit: 50 })}`),
     create: (data: {
       category: Expense["category"];
       amount: number;

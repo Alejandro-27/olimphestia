@@ -1,4 +1,5 @@
 import { z } from "zod/v4";
+import { paginationQueryShape } from "../../lib/pagination.js";
 
 function optionalText<T extends z.ZodType<string>>(schema: T) {
   return z.union([z.literal(""), schema]).optional();
@@ -25,6 +26,8 @@ export const guestParamsSchema = z
 export const listGuestsQuerySchema = z
   .object({
     q: z.string().max(120).optional(),
+    country: z.string().max(2).optional(),
+    ...paginationQueryShape,
   })
   .strict();
 

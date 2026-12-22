@@ -75,8 +75,9 @@
 }
 
 @theme inline {
-  --font-sans: "Geist", "Geist Fallback";
-  --font-mono: "Geist Mono", "Geist Mono Fallback";
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: var(--font-playfair-display), Georgia, "Times New Roman", serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -124,6 +125,11 @@
     transition:
       background-color 0.3s ease,
       color 0.3s ease;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
   }
 }
 
@@ -204,6 +210,7 @@
 }
 
 .voucher-title {
+  font-family: "Playfair Display", Georgia, serif;
   font-size: 26px;
   font-weight: 900;
   letter-spacing: 0.06em;
@@ -212,7 +219,7 @@
 }
 
 .voucher-mono {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 11px;
   font-weight: 600;
   color: #374151;

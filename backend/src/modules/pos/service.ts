@@ -12,15 +12,32 @@ import type {
   UpdateStockInput,
 } from "./schemas.js";
 import { CACHE_TTL, cached } from "../../lib/cache.js";
+import { offsetOf, paginated, type PaginationInput } from "../../lib/pagination.js";
 
-async function loadProducts(tenantId: string, category?: ProductType["category"]) {
+interface ProductFilters extends PaginationInput {
+  category?: ProductType["category"];
+}
+
+async function loadProducts(tenantId: string, filters: ProductFilters) {
+  const { category, page, limit } = filters;
   const conditions = [eq(products.tenantId, tenantId)];
   if (category) conditions.push(eq(products.category, category));
-  return db
+
+  const [countRow] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(products)
+    .where(and(...conditions));
+  const total = countRow?.count ?? 0;
+
+  const rows = await db
     .select()
     .from(products)
     .where(and(...conditions))
-    .orderBy(asc(products.name));
+    .orderBy(asc(products.name))
+    .limit(limit)
+    .offset(offsetOf(page, limit));
+
+  return paginated(rows, page, limit, total);
 }
 
 export async function createProduct(tenantId: string, input: CreateProductInput) {
@@ -198,18 +215,31 @@ export async function createSale(tenantId: string, input: CreateSaleInput) {
   });
 }
 
-export async function listSales(tenantId: string, date?: string) {
+export async function listSales(tenantId: string, filters: { date?: string } & PaginationInput) {
+  const { date, page, limit } = filters;
   const conditions = [eq(sales.tenantId, tenantId)];
   if (date) conditions.push(eq(sales.date, date));
-  return db
+
+  const [countRow] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(sales)
+    .where(and(...conditions));
+  const total = countRow?.count ?? 0;
+
+  const rows = await db
     .select()
     .from(sales)
     .where(and(...conditions))
-    .orderBy(desc(sales.createdAt));
+    .orderBy(desc(sales.createdAt))
+    .limit(limit)
+    .offset(offsetOf(page, limit));
+
+  return paginated(rows, page, limit, total);
 }
 
-export function listProducts(tenantId: string, category?: ProductType["category"]) {
-  return cached(`products:${tenantId}:${category ?? ""}`, CACHE_TTL.list, () =>
-    loadProducts(tenantId, category),
+export function listProducts(tenantId: string, filters: ProductFilters) {
+  const { category, page, limit } = filters;
+  return cached(`products:${tenantId}:${category ?? ""}:${page}:${limit}`, CACHE_TTL.list, () =>
+    loadProducts(tenantId, filters),
   );
 }

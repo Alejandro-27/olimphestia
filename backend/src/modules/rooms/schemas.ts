@@ -1,5 +1,6 @@
 import { z } from "zod/v4";
 import type { RoomStatus } from "@hotel/types";
+import { paginationQueryShape } from "../../lib/pagination.js";
 
 export const roomStatusValues = [
   "libre",
@@ -45,6 +46,7 @@ export const listRoomsQuerySchema = z
     status: z.enum(roomStatusValues).optional(),
     type: z.enum(["individual", "doble", "suite", "familiar"]).optional(),
     floor: z.coerce.number().int().min(0).max(200).optional(),
+    ...paginationQueryShape,
   })
   .strict();
 

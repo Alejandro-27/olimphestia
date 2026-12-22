@@ -1,4 +1,5 @@
 import { z } from "zod/v4";
+import { paginationQueryShape } from "../../lib/pagination.js";
 
 export const createProductSchema = z
   .object({
@@ -60,6 +61,7 @@ export type CreateSaleInput = z.infer<typeof createSaleSchema>;
 export const listProductsQuerySchema = z
   .object({
     category: z.enum(["desayunos", "almuerzos", "cenas", "snacks", "bebidas"]).optional(),
+    ...paginationQueryShape,
   })
   .strict();
 
@@ -69,5 +71,6 @@ export const listSalesQuerySchema = z
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha inválida (YYYY-MM-DD)")
       .optional(),
+    ...paginationQueryShape,
   })
   .strict();

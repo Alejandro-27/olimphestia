@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { and, desc, eq, gte } from "drizzle-orm";
+import { and, desc, eq, gte, sql } from "drizzle-orm";
 import type { PgTransaction } from "drizzle-orm/pg-core";
 import type { PostgresJsQueryResultHKT } from "drizzle-orm/postgres-js";
 import type { ExtractTablesWithRelations } from "drizzle-orm";
@@ -9,6 +9,7 @@ import * as schema from "../../db/schema.js";
 import { invoices, rooms, sales } from "../../db/schema.js";
 import { AppError } from "../../plugins/error-handler.js";
 import type { PayInvoiceInput } from "./schemas.js";
+import { offsetOf, paginated, type PaginationInput } from "../../lib/pagination.js";
 
 export type DbLike = PgTransaction<
   PostgresJsQueryResultHKT,
@@ -16,7 +17,7 @@ export type DbLike = PgTransaction<
   ExtractTablesWithRelations<typeof schema>
 >;
 
-export interface InvoiceFilters {
+export interface InvoiceFilters extends PaginationInput {
   status?: InvoiceStatus;
   guestId?: string;
 }
@@ -121,16 +122,27 @@ export async function syncInvoiceForReservation(
   return (await tx.select().from(invoices).where(eq(invoices.id, invoiceId)).limit(1))[0];
 }
 
-export async function listInvoices(tenantId: string, filters: InvoiceFilters = {}) {
+export async function listInvoices(tenantId: string, filters: InvoiceFilters) {
+  const { status, guestId, page, limit } = filters;
   const conditions = [eq(invoices.tenantId, tenantId)];
-  if (filters.status) conditions.push(eq(invoices.status, filters.status));
-  if (filters.guestId) conditions.push(eq(invoices.guestId, filters.guestId));
+  if (status) conditions.push(eq(invoices.status, status));
+  if (guestId) conditions.push(eq(invoices.guestId, guestId));
 
-  return db
+  const [countRow] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(invoices)
+    .where(and(...conditions));
+  const total = countRow?.count ?? 0;
+
+  const rows = await db
     .select()
     .from(invoices)
     .where(and(...conditions))
-    .orderBy(desc(invoices.createdAt));
+    .orderBy(desc(invoices.createdAt))
+    .limit(limit)
+    .offset(offsetOf(page, limit));
+
+  return paginated(rows, page, limit, total);
 }
 
 export async function getInvoiceById(tenantId: string, id: string) {

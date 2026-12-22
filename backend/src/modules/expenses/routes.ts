@@ -1,14 +1,22 @@
 import type { FastifyInstance } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { listExpenses, createExpense, deleteExpense } from "./service.js";
-import { createExpenseSchema, expenseParamsSchema } from "./schemas.js";
+import { createExpenseSchema, expenseParamsSchema, listExpensesQuerySchema } from "./schemas.js";
 
 export default async function expenseRoutes(app: FastifyInstance) {
   const typedApp = app.withTypeProvider<ZodTypeProvider>();
 
-  typedApp.get("/api/expenses", { preHandler: [app.authenticate] }, async (req) => {
-    return listExpenses(req.authUser.tenantId!);
-  });
+  typedApp.get(
+    "/api/expenses",
+    {
+      preHandler: [app.authenticate],
+      schema: { querystring: listExpensesQuerySchema },
+    },
+    async (req) => {
+      const { page, limit } = req.query;
+      return listExpenses(req.authUser.tenantId!, { page, limit });
+    },
+  );
 
   typedApp.post(
     "/api/expenses",

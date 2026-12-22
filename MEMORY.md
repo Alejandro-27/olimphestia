@@ -75,6 +75,7 @@ Documento de **estado dinámico** del proyecto. Complementa a `AGENTS.md` (conve
 
 ## Log de cambios recientes (podar lo viejo)
 
+- (sin commit) paginacion server-side en 7 listados (`/api/rooms|guests|reservations|products|sales|invoices|expenses`): `page` (default 1), `limit` (default 10, max 50), respuesta `{ data, pagination }`; `getAllPages` en `frontend/lib/api.ts` para vistas que necesitan dataset completo; `DataPagination` en guests/rooms/billing; fuentes Inter/JetBrains Mono/Playfair Display via `next/font/google`; Open Graph + `og-image.png` 1200x630
 - `0e934c3` perf: paralelizar consultas independientes en dashboard, ocupacion y habitaciones
 - `f7daeca` perf: consultas agregadas, cache en memoria e indices; SEO tecnico minimo (baseline de migraciones, robots/sitemap, noindex)
 - `c36d907` fix(tenants): `listTenants` devuelve `hasSuperadmin`; la UI marca el hotel del superadmin como “Sistema” y oculta el toggle (el 400 era intencional: evita dejar el sistema sin superadmin)
@@ -91,6 +92,8 @@ Documento de **estado dinámico** del proyecto. Complementa a `AGENTS.md` (conve
 - `.print-only` ya está en `globals.css` (`display:none` fuera de @media print) — es el patrón para impresión.
 - Backend: imports con `.js`; queries `(await db.select()...)[0]` (pg no tiene `.get()`).
 - `next/font/google` con Next 16: `Geist(...)` no expone `.variable`. **NO** poner `geist.className`/`geistMono.className` en el `<body>`: el body queda con `font-sans` y las consts se declaran sin usar (`_geist`/`_geistMono`) — aplicar la clase de la fuente en el body renderiza el sitio entero en Geist Mono (el orden de clases CSS, no del HTML, decide cuál gana).
+- `next/font/google` requiere red en build (descarga y auto-hospeda); en CI funciona, en entorno sin red falla el build del frontend.
+- Listados paginados: los tests backend y frontend esperan `{ data, pagination }`; no usar `api.*.get()` cuando la vista necesita todos los registros, usar `getAll()`.
 - **Migraciones `.sql` generadas: no editarlas a mano sin validar.** `drizzle-kit generate` escribe `CREATE TABLE ...\n);` + `\n--> statement-breakpoint`. Al añadir statements a mano se puede perder el `);` y la migración falla en silencio: `src/index.ts` hace `migrate()` **antes** de `app.listen()`, así que el backend muere y **nada escucha en el 3001**; el navegador lo reporta como `CORS request did not succeed / Status code (null)`, que es conexión rechazada, no un problema de CORS. Diagnóstico: `ss -ltn | grep 3001` (vacío = caído) y `SELECT count(*) FROM drizzle.__drizzle_migrations` vs entradas del `_journal.json` (si falta una, la migración no corrió).
 - `tsx watch` solo vigila `.ts`: editar un `.sql` de migración NO reinicia el backend; hay que relanzar `pnpm dev` para que el `migrate()` del arranque se ejecute.
 - `tsc --noEmit` en frontend lee `.next/types/validator.ts`: si da errores raros de `Route`, borrar `.next` y reconstruir.

@@ -188,14 +188,14 @@ export function ReportsView() {
     setError(null);
     try {
       const [r, g, res, p, s, inv, occ, exp, biz] = await Promise.all([
-        api.rooms.get(),
-        api.guests.get(),
-        api.reservations.get(),
-        api.products.get(),
-        api.sales.get(),
-        api.invoices.get(),
+        api.rooms.getAll(),
+        api.guests.getAll(),
+        api.reservations.getAll(),
+        api.products.getAll(),
+        api.sales.getAll(),
+        api.invoices.getAll(),
         api.reports.occupancy(),
-        isAdmin ? api.expenses.get() : Promise.resolve([] as Expense[]),
+        isAdmin ? api.expenses.getAll() : Promise.resolve([] as Expense[]),
         api.settings.get().catch(() => null),
       ]);
       setRooms(r);

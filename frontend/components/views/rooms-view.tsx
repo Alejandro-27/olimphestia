@@ -45,7 +45,8 @@ import { api } from "@/lib/api";
 import { roomStatusConfig as statusConfig, roomTypeLabels as typeLabels } from "@/lib/constants";
 import { formatCurrency } from "@/lib/utils";
 import { NumericInput } from "@/components/ui/numeric-input";
-import type { Room, RoomStatus, Reservation, Guest } from "@/lib/types";
+import type { Room, RoomStatus, Reservation, Guest, Pagination } from "@/lib/types";
+import { DataPagination } from "@/components/ui/pagination";
 
 interface NewRoomForm {
   number: string;
@@ -72,12 +73,17 @@ export function RoomsView() {
   const [filterFloor, setFilterFloor] = useState<string>("all");
   const [filterType, setFilterType] = useState<string>("all");
   const [filterStatus, setFilterStatus] = useState<string>("all");
+  const [allRooms, setAllRooms] = useState<Room[]>([]);
   const [rooms, setRooms] = useState<Room[]>([]);
   const [activeReservations, setActiveReservations] = useState<Reservation[]>([]);
   const [guests, setGuests] = useState<Guest[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
+  const [pagination, setPagination] = useState<Pagination | null>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const [editRoom, setEditRoom] = useState<Room | null>(null);
   const [editStatus, setEditStatus] = useState<RoomStatus>("libre");
@@ -88,11 +94,12 @@ export function RoomsView() {
   const load = useCallback(() => {
     setLoading(true);
     setError(null);
-    Promise.all([api.rooms.get(), api.reservations.get(), api.guests.get()])
+    Promise.all([api.rooms.getAll(), api.reservations.getAll(), api.guests.getAll()])
       .then(([r, res, g]) => {
-        setRooms(r);
+        setAllRooms(r);
         setActiveReservations(res);
         setGuests(g);
+        setRefreshKey((key) => key + 1);
       })
       .catch((err) => setError(err instanceof Error ? err.message : "Error al cargar habitaciones"))
       .finally(() => setLoading(false));
@@ -102,20 +109,33 @@ export function RoomsView() {
     load();
   }, [load]);
 
+  useEffect(() => {
+    let cancelled = false;
+    api.rooms
+      .get({
+        status: filterStatus === "all" ? undefined : filterStatus,
+        type: filterType === "all" ? undefined : filterType,
+        floor: filterFloor === "all" ? undefined : Number(filterFloor),
+        page,
+        limit,
+      })
+      .then((result) => {
+        if (cancelled) return;
+        setRooms(result.data);
+        setPagination(result.pagination);
+      })
+      .catch((err) => {
+        if (!cancelled)
+          setError(err instanceof Error ? err.message : "Error al cargar habitaciones");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [filterFloor, filterType, filterStatus, page, limit, refreshKey]);
+
   const guestMap = useMemo(() => new Map(guests.map((g) => [g.id, g])), [guests]);
 
-  const floors = useMemo(() => [...new Set(rooms.map((r) => r.floor))].sort(), [rooms]);
-
-  const filteredRooms = useMemo(
-    () =>
-      rooms.filter((r) => {
-        if (filterFloor !== "all" && r.floor !== Number(filterFloor)) return false;
-        if (filterType !== "all" && r.type !== filterType) return false;
-        if (filterStatus !== "all" && r.status !== filterStatus) return false;
-        return true;
-      }),
-    [rooms, filterFloor, filterType, filterStatus],
-  );
+  const floors = useMemo(() => [...new Set(allRooms.map((r) => r.floor))].sort(), [allRooms]);
 
   const statusCounts = useMemo(() => {
     const counts: Record<RoomStatus, number> = {
@@ -124,11 +144,11 @@ export function RoomsView() {
       mantenimiento: 0,
       limpieza: 0,
     };
-    rooms.forEach((r) => {
+    allRooms.forEach((r) => {
       counts[r.status] = (counts[r.status] ?? 0) + 1;
     });
     return counts;
-  }, [rooms]);
+  }, [allRooms]);
 
   const occupantByRoom = useMemo(() => {
     const map = new Map<string, Guest>();
@@ -210,7 +230,7 @@ export function RoomsView() {
     );
   }
 
-  if (error && rooms.length === 0) {
+  if (error && allRooms.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center gap-4 py-24 text-center">
         <AlertTriangle className="size-10 text-destructive" aria-hidden="true" />
@@ -257,11 +277,15 @@ export function RoomsView() {
               tabIndex={0}
               aria-pressed={filterStatus === status}
               className={`cursor-pointer transition-all ${filterStatus === status ? "ring-2 ring-primary" : ""}`}
-              onClick={() => setFilterStatus(filterStatus === status ? "all" : status)}
+              onClick={() => {
+                setFilterStatus(filterStatus === status ? "all" : status);
+                setPage(1);
+              }}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
                   setFilterStatus(filterStatus === status ? "all" : status);
+                  setPage(1);
                 }
               }}
             >
@@ -295,7 +319,13 @@ export function RoomsView() {
           <div className="flex flex-wrap gap-3">
             <div className="w-40">
               <Label className="text-xs text-muted-foreground mb-1 block">Planta</Label>
-              <Select value={filterFloor} onValueChange={setFilterFloor}>
+              <Select
+                value={filterFloor}
+                onValueChange={(value) => {
+                  setFilterFloor(value);
+                  setPage(1);
+                }}
+              >
                 <SelectTrigger className="h-9">
                   <SelectValue />
                 </SelectTrigger>
@@ -311,7 +341,13 @@ export function RoomsView() {
             </div>
             <div className="w-40">
               <Label className="text-xs text-muted-foreground mb-1 block">Tipo</Label>
-              <Select value={filterType} onValueChange={setFilterType}>
+              <Select
+                value={filterType}
+                onValueChange={(value) => {
+                  setFilterType(value);
+                  setPage(1);
+                }}
+              >
                 <SelectTrigger className="h-9">
                   <SelectValue />
                 </SelectTrigger>
@@ -327,7 +363,13 @@ export function RoomsView() {
             </div>
             <div className="w-40">
               <Label className="text-xs text-muted-foreground mb-1 block">Estado</Label>
-              <Select value={filterStatus} onValueChange={setFilterStatus}>
+              <Select
+                value={filterStatus}
+                onValueChange={(value) => {
+                  setFilterStatus(value);
+                  setPage(1);
+                }}
+              >
                 <SelectTrigger className="h-9">
                   <SelectValue />
                 </SelectTrigger>
@@ -350,6 +392,7 @@ export function RoomsView() {
                     setFilterFloor("all");
                     setFilterType("all");
                     setFilterStatus("all");
+                    setPage(1);
                   }}
                 >
                   Limpiar filtros
@@ -363,7 +406,7 @@ export function RoomsView() {
       {/* Rooms Table */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-foreground">Habitaciones ({filteredRooms.length})</CardTitle>
+          <CardTitle className="text-foreground">Habitaciones ({pagination?.total ?? 0})</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
@@ -381,7 +424,7 @@ export function RoomsView() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredRooms.length === 0 && (
+                {rooms.length === 0 && (
                   <TableRow>
                     <TableCell
                       colSpan={8}
@@ -391,7 +434,7 @@ export function RoomsView() {
                     </TableCell>
                   </TableRow>
                 )}
-                {filteredRooms.map((room) => {
+                {rooms.map((room) => {
                   const config = statusConfig[room.status];
                   const occupant = occupantByRoom.get(room.id);
                   return (
@@ -452,6 +495,16 @@ export function RoomsView() {
               </TableBody>
             </Table>
           </div>
+          {pagination && (
+            <DataPagination
+              pagination={pagination}
+              onPageChange={setPage}
+              onLimitChange={(value) => {
+                setLimit(value);
+                setPage(1);
+              }}
+            />
+          )}
         </CardContent>
       </Card>
 

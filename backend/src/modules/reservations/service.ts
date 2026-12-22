@@ -1,13 +1,14 @@
 import { randomUUID } from "node:crypto";
-import { and, desc, eq, gt, inArray, lt } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, lt, sql } from "drizzle-orm";
 import type { ReservationStatus } from "@hotel/types";
 import { db } from "../../db/index.js";
 import { guests, invoices, reservations, rooms } from "../../db/schema.js";
 import { AppError } from "../../plugins/error-handler.js";
 import { syncInvoiceForReservation, type DbLike } from "../billing/service.js";
 import type { CreateReservationInput } from "./schemas.js";
+import { offsetOf, paginated, type PaginationInput } from "../../lib/pagination.js";
 
-export interface ReservationFilters {
+export interface ReservationFilters extends PaginationInput {
   status?: ReservationStatus;
   roomId?: string;
   guestId?: string;
@@ -26,17 +27,28 @@ export function computeTotalAmount(
   return pricePerNight * daysBetween(checkIn, checkOut);
 }
 
-export async function listReservations(tenantId: string, filters: ReservationFilters = {}) {
+export async function listReservations(tenantId: string, filters: ReservationFilters) {
+  const { status, roomId, guestId, page, limit } = filters;
   const conditions = [eq(reservations.tenantId, tenantId)];
-  if (filters.status) conditions.push(eq(reservations.status, filters.status));
-  if (filters.roomId) conditions.push(eq(reservations.roomId, filters.roomId));
-  if (filters.guestId) conditions.push(eq(reservations.guestId, filters.guestId));
+  if (status) conditions.push(eq(reservations.status, status));
+  if (roomId) conditions.push(eq(reservations.roomId, roomId));
+  if (guestId) conditions.push(eq(reservations.guestId, guestId));
 
-  return db
+  const [countRow] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(reservations)
+    .where(and(...conditions));
+  const total = countRow?.count ?? 0;
+
+  const rows = await db
     .select()
     .from(reservations)
     .where(and(...conditions))
-    .orderBy(desc(reservations.createdAt));
+    .orderBy(desc(reservations.createdAt))
+    .limit(limit)
+    .offset(offsetOf(page, limit));
+
+  return paginated(rows, page, limit, total);
 }
 
 export async function getReservationById(tenantId: string, id: string) {
