@@ -140,7 +140,7 @@ export function AuthScreen() {
 
         <div className="relative z-10">
           <p className="text-sm text-sidebar-foreground/40">
-            &copy; 2026 olimphestia. Todos los derechos reservados.
+            &copy; 2027 olimphestia. Todos los derechos reservados.
           </p>
         </div>
       </div>
